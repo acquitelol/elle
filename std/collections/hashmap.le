@@ -275,6 +275,10 @@ fn HashMap::clear<T, U>(HashMap<T, U> *self) {
     }
 }
 
+fn HashMap::to_array<T, U>(HashMap<T, U> *self) {
+    return self.iter().collect();
+}
+
 struct HashMapEnv<T, U> {
     HashMap<T, U> *base,
     u64 i

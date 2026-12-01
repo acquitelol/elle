@@ -773,10 +773,7 @@ impl Lexer<'_> {
         }
 
         if float {
-            (
-                TokenKind::FloatingPoint,
-                ValueKind::String(literal.clone()),
-            )
+            (TokenKind::FloatingPoint, ValueKind::String(literal.clone()))
         } else {
             (
                 // 10 = INT_MAX digits
