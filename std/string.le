@@ -155,6 +155,7 @@ external fn `Array.with_capacity.0.7.1`(u64 initial) -> u64[];
 external fn `Array.len.0.7.1`(u64[] self) -> u64;
 external fn `Array.new.0.2.15.1`(ElleMeta meta, ...) -> string[];
 external fn `Iterator.next.0.2.15.DoubleEnded.1`(Iterator<string, DoubleEnded> self) -> Option<string>;
+external fn `Iterator.collect.0.2.15.DoubleEnded.1`(Iterator<string, DoubleEnded> self) -> string[];
 external fn `Tuple.new.0.10.2.15.1`() -> (bool, string);
 external fn `Option.__tuple__.0.2.15.1`(Option<string> self) -> (bool, string);
 external fn StringEnv::__fmt__(StringEnv self, u64 nesting) -> string;
