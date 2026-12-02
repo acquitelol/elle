@@ -9,6 +9,11 @@ let PI: f64 = 3.1415926535897932384626433832795028841;
 let f32::inf = *#cast(f32 *, &0x7F800000);
 let f64::inf = *#cast(f64 *, &0x7FF0000000000000);
 
+
+external fn i64::truncate(i64 self) -> i32;
+external fn i32::promote(i32 self) -> i64;
+external fn i64::mod(i64 self, i64 other) -> i64;
+external fn i32::mod(i32 self, i32 other) -> i32;
 external fn math::atan3(f64 x, f64 y) -> f64;
 external fn math::fact(i64 n) -> i64;
 external fn math::fclamp(f64 value, f64 min_value, f64 max_value) -> f64;

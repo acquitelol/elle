@@ -9,6 +9,14 @@ fn i32::promote(i32 self) {
     return #cast(i64, self);
 }
 
+fn i64::mod(i64 self, i64 other) {
+    return (self % other + other) % other;
+}
+
+fn i32::mod(i32 self, i32 other) {
+    return (self % other + other) % other;
+}
+
 fn math::atan3(f64 x, f64 y) {
     return math::atan2(y, x);
 }
