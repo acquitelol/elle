@@ -6,7 +6,7 @@ struct Chain<T, AnyEnded> {
     Iterator<T, AnyEnded> b
 }
 
-fn Iterator::chain<T, AnyEnded>(
+fn Iterator::chain_internal<T, AnyEnded>(
     Iterator<T, AnyEnded> a,
     Iterator<T, AnyEnded> b
 ) -> Iterator<T, AnyEnded> {
@@ -35,4 +35,8 @@ fn Iterator::chain<T, AnyEnded>(
             return a.next_back();
         } : nil
     };
+}
+
+fn Iterator::chain<T, U, AnyEnded>(Iterator<T, AnyEnded> self, U other) {
+    return self.chain_internal(other.__iter__());
 }
