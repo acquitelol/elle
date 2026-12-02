@@ -24,3 +24,7 @@ fn DefaultMap::__load__<K, V>(DefaultMap<K, V> *self, K key) {
 fn DefaultMap::__store__<K, V>(DefaultMap<K, V> *self, K key, V value) {
     self.inner[key] = value;
 }
+
+fn DefaultMap::to_array<K, V>(DefaultMap<K, V> *self) {
+    return self.inner.to_array();
+}
