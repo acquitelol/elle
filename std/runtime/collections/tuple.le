@@ -30,6 +30,10 @@ fn Tuple::product<T, U>((T, U) self) {
     return self.x * self.y;
 }
 
+fn Tuple::swap<T, U>((T, U) self) {
+    return $(self.y, self.x);
+}
+
 fn Tuple::new<T, U>(T x, U y) -> (T, U) {
     return Tuple { x, y };
 }
