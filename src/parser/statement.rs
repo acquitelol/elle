@@ -3,6 +3,9 @@ use std::cell::RefCell;
 use std::iter::FromIterator;
 use std::rc::Rc;
 
+use std::fs;
+use tower_lsp::lsp_types::FileOperationPatternKind::File;
+
 use super::enums::{
     Address, Argument, ArrayLength, ArrayLiteral, AstNode, BinaryOperation, BitwiseNot, Buffer,
     Conversion, Declare, Environment, FieldAccess, FunctionCall, IfStatement, Lambda, Literal,
@@ -4033,6 +4036,69 @@ impl<'a> Statement<'a> {
         expression
     }
 
+    fn parse_embed(&mut self) -> AstNode {
+        let location = self.current_token().location;
+        let position = self.position;
+
+        if self.current_token().tagged {
+            elle_error!(format!(
+                "hover\n{}\n{}\n#embed(file_path)\n",
+                self.current_token().location.borrow().display_plain(false),
+                self.current_token().location.borrow().display_plain(true),
+            ));
+        }
+
+        self.advance();
+        self.expect_tokens(&[TokenKind::LeftParenthesis]);
+
+        self.advance();
+        self.expect_tokens(&[TokenKind::StringLiteral]);
+
+        let path = self.current_token().value.get_string_inner().unwrap();
+        let contents = fs::read_to_string(path).unwrap();
+
+        self.advance();
+        self.expect_tokens(&[TokenKind::RightParenthesis]);
+
+        let mut expression = AstNode::Literal(Literal {
+            kind: TokenKind::StringLiteral,
+            value: ValueKind::String(contents),
+            location: location.clone(),
+            tagged: false,
+        });
+
+        if let Some(token) = self.advance_opt() {
+            match token.kind {
+                TokenKind::Dot => {
+                    expression = self.parse_field_access(Some((position, expression, location)));
+                }
+
+                TokenKind::Not => {
+                    expression = self.parse_unwrap_shorthand(location, Some(position), expression)
+                }
+
+                TokenKind::LeftBlockBrace => {
+                    expression = self.parse_offset_store(Some((position, expression, location)));
+                }
+
+                TokenKind::Semicolon => {}
+
+                other if other.is_ternary_start() => {
+                    expression = self.parse_ternary_node(expression, location);
+                }
+
+                other if other.is_arithmetic() => {
+                    self.position = position;
+                    return self.parse_arithmetic();
+                }
+
+                _ => {}
+            }
+        }
+
+        expression
+    }
+
     fn parse_declarative_node(&mut self, node: AstNode) -> AstNode {
         let location = self.current_token().location;
         let operation = self.current_token();
@@ -4377,6 +4443,7 @@ impl<'a> Statement<'a> {
             TokenKind::Free => self.parse_free(),
             TokenKind::SetAllocator => self.parse_set_allocator(),
             TokenKind::ResetAllocator => self.parse_reset_allocator(),
+            TokenKind::Embed => self.parse_embed(),
             TokenKind::Cast => self.parse_type_conversion(),
             TokenKind::Let => let_declare_error!(self.current_token().location),
             TokenKind::LeftParenthesis => {

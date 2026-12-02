@@ -455,6 +455,7 @@ impl Lexer<'_> {
                                 "set_allocator" => (TokenKind::SetAllocator, ValueKind::Nil),
                                 "reset_allocator" => (TokenKind::ResetAllocator, ValueKind::Nil),
                                 "cast" => (TokenKind::Cast, ValueKind::Nil),
+                                "embed" => (TokenKind::Embed, ValueKind::Nil),
                                 other => elle_error!(
                                     self.get_location(start_row, start_col)
                                         .error(format!("Unimplemented directive: '{other}'"))

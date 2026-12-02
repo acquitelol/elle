@@ -4,8 +4,8 @@ use std::rc::Rc;
 
 use crate::compiler::qbe::r#type::Type;
 use crate::misc::colors::*;
-use crate::misc::constants::{get_RAW_ERRORS, RAW_ERRORS};
-use crate::{elle_error, ISSUE_URL};
+use crate::misc::constants::{RAW_ERRORS, get_RAW_ERRORS};
+use crate::{ISSUE_URL, elle_error};
 
 pub type MutRc<T> = Rc<RefCell<T>>;
 
@@ -114,6 +114,7 @@ pub enum TokenKind {
     ResetAllocator,
     Cast,
     Enum,
+    Embed,
 }
 
 impl TokenKind {
@@ -452,7 +453,11 @@ impl Location {
             BOLD = get_BOLD!(),
             UNDERLINE = get_UNDERLINE!(),
             YELLOW = get_YELLOW!(),
-            fmt = if is_warning { get_YELLOW!() } else { get_RED!() }
+            fmt = if is_warning {
+                get_YELLOW!()
+            } else {
+                get_RED!()
+            }
         )
     }
 
@@ -601,17 +606,22 @@ impl Location {
             " ".repeat(padding),
             " ".repeat(padding + line.len()),
             " ".repeat(left),
-            "~".repeat(self.end.column.saturating_sub(self.start.column).saturating_sub(1)),
-            if self.extra_info.is_empty() { String::new()} else { format!(" {}", self.extra_info)  },
+            "~".repeat(
+                self.end
+                    .column
+                    .saturating_sub(self.start.column)
+                    .saturating_sub(1)
+            ),
+            if self.extra_info.is_empty() {
+                String::new()
+            } else {
+                format!(" {}", self.extra_info)
+            },
             "―".repeat(upper_plain.len()),
             above = if above.is_empty() {
                 String::new()
             } else {
-                format!(
-                    "{line}{}{}\n",
-                    " ".repeat(padding),
-                    above
-                )
+                format!("{line}{}{}\n", " ".repeat(padding), above)
             },
             user_message = message.into(),
             line_number = format!("{:<2} | ", self.start.row + 1),
@@ -619,7 +629,11 @@ impl Location {
             UNDERLINE = get_UNDERLINE!(),
             GREEN = get_GREEN!(),
             RESET = get_RESET!(),
-            fmt = if is_warning { get_YELLOW!() } else { get_RED!() }
+            fmt = if is_warning {
+                get_YELLOW!()
+            } else {
+                get_RED!()
+            }
         )
     }
 
@@ -699,12 +713,15 @@ impl Location {
     }
 
     pub fn internal_error(message: impl Into<String>) -> String {
-        Self::display_pretty_no_lines(format!(
-            "An internal error occured during compilation:\n{}\n\nPlease report this so that it can be fixed:\n{MAGENTA}{ISSUE_URL}{RESET}",
-            message.into(),
-            MAGENTA = get_MAGENTA!(),
-            RESET = get_RESET!()
-        ), false)
+        Self::display_pretty_no_lines(
+            format!(
+                "An internal error occured during compilation:\n{}\n\nPlease report this so that it can be fixed:\n{MAGENTA}{ISSUE_URL}{RESET}",
+                message.into(),
+                MAGENTA = get_MAGENTA!(),
+                RESET = get_RESET!()
+            ),
+            false,
+        )
     }
 
     pub fn default(file: String) -> Self {
@@ -794,10 +811,11 @@ impl Token {
     /// Ensures an attribute is valid and returns its enum variant
     pub fn parse_attribute(&self) -> Attribute {
         if self.kind != TokenKind::Identifier {
-            elle_error!(self
-                .location
-                .borrow()
-                .error("Tried to parse an attribute on a non-identifier token"));
+            elle_error!(
+                self.location
+                    .borrow()
+                    .error("Tried to parse an attribute on a non-identifier token")
+            );
         }
 
         let attribute = self.value.get_string_inner().unwrap();
