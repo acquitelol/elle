@@ -19,54 +19,70 @@ fn MinHeap::new<T>(fn(T, T) -> i64 cmp) -> MinHeap<T> {
     return MinHeap { inner = [], cmp };
 }
 
-fn MinHeap::pop<T>(MinHeap<T> self) -> Option<T> {
-    if self.inner.is_empty() { return None(); }
-    result := self.inner.first();
-    self.inner[0] = self.inner.pop()!;
-    if self.inner.is_empty() { return result; }
+fn MinHeap::len<T>(MinHeap<T> self) -> u64 {
+    return self.inner.len();
+}
 
-    i := 0;
+fn MinHeap::pop<T>(MinHeap<T> self) -> Option<T> {
+    if self.inner.is_empty() {
+        return None();
+    }
+
+    result := self.inner[0];
+    last := self.inner.pop()!;
+
+    if self.inner.is_empty() {
+        return Some(result);
+    }
+
+    len := self.inner.len();
     cmp := self.cmp;
+    i := 0;
 
     for ;; {
-        smallest := i;
         left := 2 * i + 1;
-        right := 2 * i + 2;
 
-        if left < self.inner.len() && cmp(self.inner[left], self.inner[smallest]) < 0 {
-            smallest = left;
+        if left >= len {
+            break;
         }
 
-        if right < self.inner.len() && cmp(self.inner[right], self.inner[smallest]) < 0 {
+        right := left + 1;
+        smallest := left;
+
+        if right < len && cmp(self.inner[right], self.inner[left]) < 0 {
             smallest = right;
         }
 
-        if smallest == i { break; }
-
-        temp := self.inner[i];
-        self.inner[i] = self.inner[smallest];
-        self.inner[smallest] = temp;
-
+        child := self.inner[smallest];
+        
+        if cmp(last, child) <= 0 {
+            break;
+        }
+        
+        self.inner[i] = child;
         i = smallest;
     }
 
-    return result;
+    self.inner[i] = last;
+    return Some(result);
 }
 
 fn MinHeap::push<T>(MinHeap<T> self, T value) {
     self.inner.push(value);
+
+    i := self.inner.len() - 1;
     cmp := self.cmp;
 
-    for i := self.inner.len() - 1; i > 0; {
+    while i > 0 {
         parent := (i - 1) / 2;
 
-        if cmp(self.inner[parent], self.inner[i]) <= 0 {
+        if cmp(self.inner[parent], value) <= 0 {
             break;
         }
 
-        temp := self.inner[i];
         self.inner[i] = self.inner[parent];
-        self.inner[parent] = temp;
         i = parent;
     }
+    
+    self.inner[i] = value;
 }
