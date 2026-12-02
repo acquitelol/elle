@@ -141,23 +141,18 @@ fn string::to_lower(string self) {
 // function returns a CLONE of the slice, NOT a string view
 fn string::slice(string self, i32 start, i32 end) -> string {
     length := self.len();
-
-    if start < 0 || end > length || start > end {
+    if start < 0 || end < 0 || end > length || start > end {
         return nil;
     }
 
-    new_length := end - start;
+    new_length := #cast(u64, end - start);
     sliced := #alloc(char, new_length + 1);
+    if !sliced { return nil; }
 
-    if !sliced {
-        return nil;
-    }
-
-    for i: u64 = 0; i < new_length; i += 1 {
-        sliced[i] = self[start + i];
-    }
-
+    src := #cast(string, #cast(i64, self) + start);
+    mem::memcpy(sliced, src, new_length);
     sliced[new_length] = '\0';
+
     return sliced;
 }
 
@@ -282,120 +277,93 @@ fn string::capitalize(string self) {
     return first.to_upper() <> rest.to_lower();
 }
 
-fn string::split(string self, string delimiter) -> string[] {
-    parts := Array::with_capacity<string>(10);
-
-    if self == "" || delimiter.len() == 0 {
-        return parts;
-    }
-
-    start := 0;
-    for i: u64 = 0; i <= self.len() - delimiter.len(); i += 1 {
-        is_match := true;
-
-        for j: u64 = 0; j < delimiter.len(); j += 1 {
-            if self[i + j] != delimiter[j] {
-                is_match = false;
-                break;
-            }
-        }
-
-        if is_match {
-            parts.push(self.slice(start, i));
-            start = i + delimiter.len();
-            i = start - 1;
-        }
-    }
-
-    if start < self.len() {
-        parts.push(self.slice(start, self.len()));
-    }
-
-    return parts;
-}
-
-struct SplitStringEnv {
+struct SplitStringEnv @nofmt {
     string base,
-    string delim,
+    u64[] cuts,
+    u64 delim_len,
+    u64 length,
     u64 front,
     u64 back
 }
 
 fn string::split_iter(string self, string delimiter) -> Iterator<string, DoubleEnded> {
+    len := self.len();
+    dlen := delimiter.len();
+    cuts := Array::with_capacity<u64>(8);
+
+    if dlen > 0 {
+        pos: u64 = 0;
+
+        while pos <= len {
+            tail := #cast(string, #cast(i64, self) + #cast(i64, pos));
+            found := strstr(tail, delimiter);
+            if !#cast(void *, found) { break; }
+
+            at := #cast(u64, #cast(i64, found) - #cast(i64, self));
+            cuts.push(at);
+            pos = at + dlen;
+        }
+    }
+
     env := SplitStringEnv {
         base = self,
-        delim = delimiter,
+        cuts,
+        delim_len = dlen,
+        length = len,
         front = 0,
-        back = self.len()
+        back = cuts.len() + 1
     };
 
     return Iterator {
         env = Box::new(env).to_ptr(),
         next = fn(SplitStringEnv *env) {
-            if env.front > env.back { return None<string>(); }
-            if env.delim.len() == 0 {
-                if env.front == 0 {
-                    env.front = env.back + 1;
-                    return Some(env.base);
-                }
+            if env.front >= env.back {
                 return None<string>();
             }
 
-            start := env.front;
-            for i := start; i <= env.back - env.delim.len(); i += 1 {
-                _match := true;
+            part := env.front;
+            env.front += 1;
 
-                for j := 0; j < env.delim.len(); j += 1 {
-                    if env.base[i + j] != env.delim[j] {
-                        _match = false;
-                        break;
-                    }
-                }
+            start: u64 = 0;
+            end := env.length;
 
-                if _match {
-                    env.front = i + env.delim.len();
-                    return Some(env.base.slice(start, i));
-                }
+            if part > 0 {
+                start = env.cuts[part - 1] + env.delim_len;
             }
 
-            env.front = env.back + 1;
-            return Some(env.base.slice(start, env.back));
+            if part < env.cuts.len() {
+                end = env.cuts[part];
+            }
+
+            return Some(env.base.slice(start, end));
         },
+
         next_back = fn(SplitStringEnv *env) {
-            if env.front > env.back { return None<string>(); }
-            if env.delim.len() == 0 {
-                if env.back == env.base.len() {
-                    env.back = 0;
-                    env.front = 1;
-                    return Some(env.base);
-                }
+            if env.front >= env.back {
                 return None<string>();
             }
 
-            end := env.back;
-            for i := end; i >= env.front + env.delim.len(); i -= 1 {
-                pos := i - env.delim.len();
-                _match := true;
+            env.back -= 1;
+            part := env.back;
 
-                for j := 0; j < env.delim.len(); j += 1 {
-                    if env.base[pos + j] != env.delim[j] {
-                        _match = false;
-                        break;
-                    }
-                }
+            start: u64 = 0;
+            end := env.length;
 
-                if _match {
-                    env.back = pos;
-                    return Some(env.base.slice(pos + env.delim.len(), end));
-                }
-
-                if pos == env.front { break; }
+            if part > 0 {
+                start = env.cuts[part - 1] + env.delim_len;
             }
 
-            env.back = env.front - 1;
-            return Some(env.base.slice(env.front, end));
+            if part < env.cuts.len() {
+                end = env.cuts[part];
+            }
+
+            return Some(env.base.slice(start, end));
         }
     };
+}
+
+fn string::split(string self, string delimiter) -> string[] {
+    return self.split_iter(delimiter).collect();
 }
 
 fn string::replace(string self, string needle, string replacement) -> string {
