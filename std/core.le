@@ -1,4 +1,7 @@
+use std/libc/mem;
+
 namespace libc;
+namespace std;
 global pub, external;
 
 fn atoi(string str) @alias(string::atoi) -> i32;
@@ -10,3 +13,15 @@ fn abort() @alias(libc::abort);
 fn exit(i32 code) @alias(libc::exit);
 fn system(string cmd) @alias(libc::system);
 fn sleep(i32 seconds) @alias(libc::sleep);
+
+!external fn std::filled<T>() -> T {
+    x: T;
+    mem::memset(&x, 0, #size(T));
+    return x;
+}
+
+!external fn std::filled_with<T>(i32 value) -> T {
+    x: T;
+    mem::memset(&x, value, #size(T));
+    return x;
+}
