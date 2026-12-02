@@ -6,11 +6,8 @@ struct Once<T> {
     bool consumed
 }
 
-fn Iterator::once<T>(T value) -> Iterator<T, SingleEnded> {
-    once: Once<T> = Once {
-        value = value,
-        consumed = false
-    };
+fn Iterator::once<T>(T value) -> Iterator<T, DoubleEnded> {
+    once: Once<T> = Once { value, consumed = false };
 
     return Iterator {
         env = Box::new(once).to_ptr(),
@@ -22,6 +19,13 @@ fn Iterator::once<T>(T value) -> Iterator<T, SingleEnded> {
                 return Some(env.value);
             }
         },
-        next_back = nil
+        next_back = fn(Once<T> *env) {
+            if env.consumed {
+                return None<T>();
+            } else {
+                env.consumed = !env.consumed;
+                return Some(env.value);
+            }
+        }
     };
 }
