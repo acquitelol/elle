@@ -161,7 +161,7 @@ fn Array::with_capacity<T>(u64 initialCapacity) -> T[] {
 }
 
 fn Array::new<T>(ElleMeta meta, ...args) -> T[] {
-    array: T[] = Array::with_capacity(2);
+    array: T[] = Array::with_capacity(4);
 
     for i: u64 = 0; i < meta.arity; i += 1 {
         array.push(args.yield(T));
