@@ -1,6 +1,6 @@
 ### ♡ **Variable declarations**
 
-- Variables can be declared in 3 ways:
+- Variables can be declared in 2 ways:
   - Using their type (useful for inference of information based on the left-hand side like generics)
   - Using the walrus operator `:=` (useful for inferring type based on the right-hand side)
 
