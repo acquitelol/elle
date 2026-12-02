@@ -25,6 +25,13 @@ fn DefaultMap::__store__<K, V>(DefaultMap<K, V> *self, K key, V value) {
     self.inner[key] = value;
 }
 
+fn DefaultMap::iter<K, V>(DefaultMap<K, V> *self) {
+    return self.inner.__iter__();
+}
+
+external fn DefaultMap::iter<K, V>(DefaultMap<K, V> *self) 
+    @alias(DefaultMap::__iter__) -> Iterator<(K, V), DoubleEnded>;
+
 fn DefaultMap::to_array<K, V>(DefaultMap<K, V> *self) {
     return self.inner.to_array();
 }
