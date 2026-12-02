@@ -124,6 +124,19 @@ external fn HashMap::with_entries<T, U, N>((T, U)[N] elements)
 external fn HashMap::with_entries<T, U, N>((T, U)[N] elements)
     @alias($map) -> HashMap<T, U> *;
 
+fn HashMap::with_entries_iter<T, U, AnyEnded>(Iterator<(T, U), AnyEnded> elements) -> HashMap<T, U> * {
+    self := HashMap::with_capacity<T, U>(4);
+
+    for key, value in elements {
+        self[key] = value;
+    }
+    
+    return self;
+}
+
+external fn HashMap::with_entries_iter<T, U, AnyEnded>(Iterator<(T, U), AnyEnded> elements)
+    @alias(HashMap::from_entries_iter) -> HashMap<T, U> *;
+
 fn HashMap::put<T, U>(HashMap<T, U> *self, T key, U value) -> bool {
     if self.size >= self.table.capacity / 2 {
         self.resize(self.table.capacity * 2);
