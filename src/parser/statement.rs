@@ -494,6 +494,15 @@ impl<'a> Statement<'a> {
                         self.parse_arithmetic()
                     }
 
+                    _ if let Some(numeric_cast) = token.numeric_cast => {
+                        AstNode::Conversion(Conversion {
+                            r#type: Some(Type::numeric_cast_to_type(&numeric_cast)),
+                            value: Box::new(token_to_node!(&current, self)),
+                            location,
+                            explicit: true,
+                        })
+                    }
+
                     _ => expect_eot!(token),
                 },
                 None => unreachable!(),
