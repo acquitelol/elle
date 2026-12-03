@@ -41,8 +41,17 @@ external fn HashSet::with_entries<T, N>(T[N] elements)
 external fn HashSet::with_entries<T, N>(T[N] elements) 
     @alias($set) -> HashSet<T>;
 
+fn HashSet::with_entries_iter<T, AnyEnded>(Iterator<T, AnyEnded> elements) -> HashSet<T> {
+    self := HashSet::with_capacity<T>(4);
 
-fn HashSet::add<T>(HashSet<T> *self, T value) -> bool {
+    for item in elements {
+        self.add(item);
+    }
+
+    return self;
+}
+
+external fn HashSet::with_entries_iter<T, AnyEnded>(Iterator<T, AnyEnded> elements) 
     @alias(HashSet::from_iter) -> HashSet<T>;
 
 fn HashSet::add<T>(HashSet<T> self, T value) -> bool {

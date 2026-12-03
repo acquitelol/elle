@@ -16,6 +16,10 @@ fn Array::promote(i32[] self) {
     return self.map(i32::promote);
 }
 
+fn Array::from_iter<T, AnyEnded>(Iterator<T, AnyEnded> elements) -> T[] {
+    return elements.collect();
+}
+
 // Creates a new sized array from a null terminated string
 fn Array::from_string(string str) -> char[] {
     length := str.len();

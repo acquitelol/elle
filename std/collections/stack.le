@@ -10,6 +10,10 @@ fn Stack::new<T>() -> Stack<T> {
     return Stack { inner = [] };
 }
 
+fn Stack::from_iter<T, AnyEnded>(Iterator<T, AnyEnded> elements) -> Stack<T> {
+    return Stack { inner = Array::from_iter(elements) };
+}
+
 fn Stack::push<T>(Stack<T> self, T value) {
     self.inner.push(value);
     return nil;
