@@ -268,6 +268,21 @@ impl Type {
         }
     }
 
+    pub fn base_name(&self) -> String {
+        match self {
+            Self::Struct(name) => {
+                if is_generic!(name) {
+                    Self::from_internal_id(name).0
+                } else {
+                    name.to_string()
+                }
+            }
+            Self::Enum(name, ..) => name.to_string(),
+            Self::Pointer(inner) => inner.base_name(),
+            _ => self.strict_id(),
+        }
+    }
+
     pub fn to_internal_id(&self) -> String {
         const fn ty_to_num(ty: &Type) -> u8 {
             match ty {

@@ -419,7 +419,7 @@ fn modify_type_in_node(
                     struct_pool,
                     tree,
                 )
-                .strict_id();
+                .base_name();
 
                 namespace_token.value = ValueKind::String(id.clone());
                 let parts = name.splitn(2, '.').collect::<Vec<_>>();
