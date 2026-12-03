@@ -115,3 +115,7 @@ fn HashSet::from<T>(T[] array) -> HashSet<T> {
 
     return set;
 }
+
+fn HashMap::replace<T>(HashSet<T> *self, HashSet<T> other) {
+    return self.replace(other);
+}

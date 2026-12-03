@@ -291,6 +291,12 @@ fn HashMap::to_array<T, U>(HashMap<T, U> self) {
     return self.iter().collect();
 }
 
+fn HashMap::replace<T, U>(HashMap<T, U> *self, HashMap<T, U> other) {
+    self.table = other.table;
+    self.size = other.size;
+    return self;
+}
+
 struct HashMapEnv<T, U> {
     HashMap<T, U> base,
     u64 i
