@@ -8,7 +8,7 @@ struct CartesianPEnv<T, U, AnyEnded> {
     u64 i
 }
 
-fn Iterator::cartesian_product<T, U, AnyEnded>(
+fn Iterator::cartesian_product_internal<T, U, AnyEnded>(
     Iterator<T, AnyEnded> self, 
     Iterator<U, AnyEnded> other
 ) -> Iterator<(T, U), SingleEnded> {
@@ -40,4 +40,8 @@ fn Iterator::cartesian_product<T, U, AnyEnded>(
         },
         next_back = nil
     };
+}
+
+fn Iterator::cartesian_product<T, U, AnyEnded>(Iterator<T, AnyEnded> self, U other) {
+    return self.cartesian_product_internal(other.__iter__());
 }
