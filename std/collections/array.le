@@ -50,6 +50,10 @@ fn Array::bytes(u64 capacity) {
     return Array::with_capacity<u8>(capacity).filled();
 }
 
+fn Array::filled<T>(u64 capacity) -> T[] {
+    return Array::with_capacity<T>(capacity).fill(0);
+}
+
 fn Array::slice_from_raw_parts<T>(u64 size, T *elements) {
     self := #alloc(Array<T>);
     self.size = size;

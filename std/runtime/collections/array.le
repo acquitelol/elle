@@ -86,6 +86,10 @@ fn Array::__store__<T>(ElleMeta meta, T[] self, i64 i, T value) {
     self.elements[i] = value;
 }
 
+fn Array::get_unchecked<T>(T[] self, u64 i) -> T {
+    return self.elements[i];
+}
+
 fn Array::get<T>(T[] self, i64 i) -> Option<T> {
     if i < 0 { i += self.len(); }
     if i + 1 > self.size { return None(); }
