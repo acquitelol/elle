@@ -8,7 +8,7 @@ use std/math;
 global pub;
 
 struct HashSet<T> {
-    HashMap<T, bool> *map
+    HashMap<T, bool> map
 }
 
 fn HashSet::__fmt__<T>(HashSet<T> self, u64 nesting) {
@@ -21,13 +21,11 @@ fn HashSet::new<T>() -> HashSet<T> * {
     return self;
 }
 
-fn HashSet::with_capacity<T>(u64 capacity) -> HashSet<T> * {
-    self := #alloc(HashSet<T>);
-    self.map = HashMap::with_capacity(capacity);
-    return self;
+fn HashSet::with_capacity<T>(u64 capacity) -> HashSet<T> {
+    return HashSet { map = HashMap::with_capacity(capacity) };
 }
 
-fn HashSet::with_entries<T, N>(T[N] elements) -> HashSet<T> * {
+fn HashSet::with_entries<T, N>(T[N] elements) -> HashSet<T> {
     self := HashSet::with_capacity<T>(elements.len());
 
     for i := 0; i < elements.len(); i += 1 {
@@ -38,12 +36,16 @@ fn HashSet::with_entries<T, N>(T[N] elements) -> HashSet<T> * {
 }
 
 external fn HashSet::with_entries<T, N>(T[N] elements) 
-    @alias(HashSet::from_entries) -> HashSet<T> *;
+    @alias(HashSet::from_entries) -> HashSet<T>;
 
 external fn HashSet::with_entries<T, N>(T[N] elements) 
-    @alias($set) -> HashSet<T> *;
+    @alias($set) -> HashSet<T>;
+
 
 fn HashSet::add<T>(HashSet<T> *self, T value) -> bool {
+    @alias(HashSet::from_iter) -> HashSet<T>;
+
+fn HashSet::add<T>(HashSet<T> self, T value) -> bool {
     if self.map.contains_key(value) {
         return false;
     }
@@ -52,19 +54,19 @@ fn HashSet::add<T>(HashSet<T> *self, T value) -> bool {
     return true;
 }
 
-fn HashSet::remove<T>(HashSet<T> *self, T value) -> bool {
+fn HashSet::remove<T>(HashSet<T> self, T value) -> bool {
     return self.map.remove(value).is_some();
 }
 
-fn HashSet::contains<T>(HashSet<T> *self, T value) -> bool {
+fn HashSet::contains<T>(HashSet<T> self, T value) -> bool {
     return self.map.contains_key(value);
 }
 
-fn HashSet::size<T>(HashSet<T> *self) -> u64 {
+fn HashSet::size<T>(HashSet<T> self) -> u64 {
     return self.map.size();
 }
 
-fn HashSet::is_empty<T>(HashSet<T> *self) -> bool {
+fn HashSet::is_empty<T>(HashSet<T> self) -> bool {
     return self.map.size() == 0;
 }
 
@@ -72,17 +74,17 @@ fn HashSet::clear<T>(HashSet<T> *self) {
     self.map.clear();
 }
 
-fn HashSet::__iter__<T>(HashSet<T> *self) {
+fn HashSet::__iter__<T>(HashSet<T> self) {
     return self.map.keys();
 }
 
-external fn HashSet::__iter__<T>(HashSet<T> *self) 
+external fn HashSet::__iter__<T>(HashSet<T> self) 
     @alias(HashSet::iter) -> Iterator<T, SingleEnded>;
     
-external fn HashSet::__iter__<T>(HashSet<T> *self) 
+external fn HashSet::__iter__<T>(HashSet<T> self) 
     @alias(HashSet::values) -> Iterator<T, SingleEnded>;
 
-fn HashSet::clone<T>(HashSet<T> *self) -> HashSet<T> * {
+fn HashSet::clone<T>(HashSet<T> self) -> HashSet<T> {
     new_set := HashSet::with_capacity<T>(self.size());
 
     for value in self {
@@ -92,7 +94,7 @@ fn HashSet::clone<T>(HashSet<T> *self) -> HashSet<T> * {
     return new_set;
 }
 
-fn HashSet::difference<T>(HashSet<T> *self, HashSet<T> *other) -> HashSet<T> * {
+fn HashSet::difference<T>(HashSet<T> self, HashSet<T> other) -> HashSet<T> {
     new_set := HashSet::with_capacity<T>(self.size());
 
     for value in self {
@@ -104,7 +106,7 @@ fn HashSet::difference<T>(HashSet<T> *self, HashSet<T> *other) -> HashSet<T> * {
     return new_set;
 }
 
-fn HashSet::from<T>(T[] array) -> HashSet<T> * {
+fn HashSet::from<T>(T[] array) -> HashSet<T> {
     set := HashSet::new<T>();
 
     for i: u64 = 0; i < array.len(); i += 1 {

@@ -15,7 +15,7 @@ struct JsonValue @nofmt {
     @unused string string,
     @unused bool bool,
     @unused JsonValue[] array,
-    @unused HashMap<string, JsonValue> *object
+    @unused HashMap<string, JsonValue> object
 }
 
 fn JsonValue::Null() {
@@ -38,7 +38,7 @@ fn JsonValue::Array(JsonValue[] array) {
     return JsonValue { tag = JsonValueKind::Array, array };
 }
 
-fn JsonValue::Object(HashMap<string, JsonValue> *object) {
+fn JsonValue::Object(HashMap<string, JsonValue> object) {
     return JsonValue { tag = JsonValueKind::Object, object };
 }
 

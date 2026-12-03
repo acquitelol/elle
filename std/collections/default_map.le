@@ -1,7 +1,7 @@
 use std/collections/hashmap;
 
 struct DefaultMap<K, V> {
-    HashMap<K, V> *inner,
+    HashMap<K, V> inner,
     fn() -> V gen
 }
 

@@ -7,7 +7,7 @@ struct EventClosure @nofmt {
 }
 
 struct EventEmitter @nofmt {
-    HashMap<string, EventClosure[]> *listeners
+    HashMap<string, EventClosure[]> listeners
 }
 
 fn EventEmitter::new() {
