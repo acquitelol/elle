@@ -36,10 +36,11 @@ impl Codegen<'_> for TupleDeclare {
         });
 
         node.compile(compiler, ctx).unwrap_or_else(|| {
-            elle_error!(self
-                .value_location
-                .borrow()
-                .error("Unexpected error when compiling the value of a tuple unwrap"))
+            elle_error!(
+                self.value_location
+                    .borrow()
+                    .error("Unexpected error when compiling the value of a tuple unwrap")
+            )
         });
 
         macro_rules! compile_part {
@@ -70,10 +71,11 @@ impl Codegen<'_> for TupleDeclare {
             }
             .compile(compiler, ctx)
             .unwrap_or_else(|| {
-                elle_error!(self
-                    .value_location
-                    .borrow()
-                    .error("Unexpected error when compiling the left side of a tuple unwrap"))
+                elle_error!(
+                    self.value_location
+                        .borrow()
+                        .error("Unexpected error when compiling the left side of a tuple unwrap")
+                )
             })};
         }
 

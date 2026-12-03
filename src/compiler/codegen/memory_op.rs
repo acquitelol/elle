@@ -1,6 +1,7 @@
 use std::cell::RefCell;
 
 use crate::{
+    GREEN, LOAD_CONSTANT, RED, RESET, STORE_CONSTANT,
     compiler::{
         compiler::{Codegen, CodegenContext, Compiler},
         lib::convert::convert_to_type,
@@ -13,7 +14,6 @@ use crate::{
         constants::{DEREF_LOAD_CONSTANT, DEREF_STORE_CONSTANT, LOAD_REF_CONSTANT},
     },
     parser::enums::{AstNode, BinaryOperation, FunctionCall, Literal, MemoryOperation},
-    GREEN, LOAD_CONSTANT, RED, RESET, STORE_CONSTANT,
 };
 
 impl Codegen<'_> for MemoryOperation {
@@ -298,6 +298,7 @@ impl Codegen<'_> for MemoryOperation {
                 compiled,
                 &self.left_location,
                 &self.right_location,
+                None,
                 false,
             );
 

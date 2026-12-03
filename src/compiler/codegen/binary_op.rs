@@ -1,4 +1,5 @@
 use crate::{
+    BOLD, EQUALS_CONSTANT, GREEN, RESET,
     compiler::{
         compiler::{Codegen, CodegenContext, Compiler},
         lib::{
@@ -10,7 +11,6 @@ use crate::{
     elle_error, get_BOLD, get_GREEN, get_RESET,
     lexer::enums::{Token, TokenKind, ValueKind},
     parser::enums::{AstNode, BinaryOperation, FunctionCall, Literal, LogicalNot},
-    BOLD, EQUALS_CONSTANT, GREEN, RESET,
 };
 
 impl Codegen<'_> for BinaryOperation {
@@ -65,10 +65,11 @@ impl Codegen<'_> for BinaryOperation {
                     },
                 )
                 .unwrap_or_else(|| {
-                    elle_error!(self
-                        .location
-                        .borrow()
-                        .error("Unexpected error when trying to parse a range expression",))
+                    elle_error!(
+                        self.location
+                            .borrow()
+                            .error("Unexpected error when trying to parse a range expression",)
+                    )
                 });
 
             return Some((ty, val));
@@ -277,10 +278,11 @@ impl Codegen<'_> for BinaryOperation {
             TokenKind::BitwiseXor => Instruction::BitwiseXor(left_val, right_val),
             TokenKind::ShiftLeft => Instruction::ShiftLeft(left_val, right_val),
             TokenKind::ShiftRight => Instruction::ArithmeticShiftRight(left_val, right_val),
-            _ => elle_error!(self
-                .location
-                .borrow()
-                .error(format!("Invalid operator token: {:?}", self.operator))),
+            _ => elle_error!(
+                self.location
+                    .borrow()
+                    .error(format!("Invalid operator token: {:?}", self.operator))
+            ),
         };
 
         let op_temp = compiler.new_temporary(None, true);

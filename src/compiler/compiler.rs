@@ -33,6 +33,7 @@ pub struct CodegenContext<'a> {
     pub is_return: bool,
     pub is_generic: bool,
     pub is_field_access: bool,
+    pub parent_location: Option<MutRc<Location>>,
 }
 
 impl CodegenContext<'_> {
@@ -313,8 +314,14 @@ impl Compiler {
                         let name_token = this.name_token.clone();
                         let namespace_token = this.namespace_token.clone();
 
-                        let function =
-                            generate_function(this, &mut compiler, false, hashmap![], &module_ref);
+                        let function = generate_function(
+                            this,
+                            &mut compiler,
+                            false,
+                            hashmap![],
+                            &module_ref,
+                            None,
+                        );
 
                         if namespace_token.tagged {
                             let plain_name = namespace_token.value.get_string_inner().unwrap();

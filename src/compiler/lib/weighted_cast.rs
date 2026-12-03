@@ -29,6 +29,7 @@ pub fn handle_weighted_cast(
                 right_val.clone(),
                 location,
                 location,
+                None,
                 false,
             );
 
@@ -44,6 +45,7 @@ pub fn handle_weighted_cast(
                 left_val.clone(),
                 location,
                 location,
+                None,
                 false,
             );
 

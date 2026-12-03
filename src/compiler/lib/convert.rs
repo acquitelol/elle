@@ -7,6 +7,7 @@ use crate::{
     },
     elle_error,
     lexer::enums::{Location, MutRc},
+    misc::colors::{GREEN, RESET, get_GREEN, get_RESET},
 };
 
 pub fn convert_to_type(
@@ -17,6 +18,7 @@ pub fn convert_to_type(
     val: Value,
     left_location: &MutRc<Location>,
     right_location: &MutRc<Location>,
+    caller_info: Option<MutRc<Location>>,
     explicit: bool,
 ) -> (Type, Value) {
     // TODO: ADD A VARIANT TO `can_convert_to_type` WHEN ADDING A VARIANT HERE
@@ -48,26 +50,54 @@ pub fn convert_to_type(
             return (second, tmp);
         }
 
-        elle_error!(left_location
-            .borrow()
-            .with_extra_info(format!("This has the type '{}'", first.display()))
-            .error(format!(
-                "Cannot convert from the type '{}' to the type '{}'.",
-                first.display(),
-                second.display()
-            )))
+        elle_error!(
+            caller_info
+                .clone()
+                .unwrap_or(left_location.clone())
+                .borrow()
+                .with_extra_info(format!("This has the type '{}'", first.display()))
+                .error(format!(
+                    "Cannot convert from the type '{}' to the type '{}'.{}",
+                    first.display(),
+                    second.display(),
+                    if caller_info.is_some() {
+                        format!(
+                            "\n\n{GREEN}Caller context:\n  {RESET}Occurred at {}",
+                            left_location.borrow().display(false),
+                            GREEN = get_GREEN!(),
+                            RESET = get_RESET!(),
+                        )
+                    } else {
+                        String::new()
+                    }
+                ))
+        )
     }
 
     macro_rules! implicit_conversion_error {
         () => {
             elle_error!(
-                right_location.borrow().with_extra_info(format!(
+                caller_info
+                    .clone()
+                    .unwrap_or(right_location.clone())
+                    .borrow()
+                .with_extra_info(format!(
                     "This has the type '{}'",
                     first.display()
                 )).error(format!(
-                    "Cannot implicitly convert '{}' to '{}' or vice versa.\nTo explicitly convert, use the '#cast(T, expr)' directive.",
+                    "Cannot implicitly convert '{}' to '{}' or vice versa.\nTo explicitly convert, use the '#cast(T, expr)' directive.{}",
                     first.display(),
-                    second.display()
+                    second.display(),
+                    if caller_info.is_some() {
+                        format!(
+                            "\n\n{GREEN}Caller context:\n  {RESET}Occurred at {}",
+                            left_location.borrow().display(false),
+                            GREEN = get_GREEN!(),
+                            RESET = get_RESET!(),
+                        )
+                    } else {
+                        String::new()
+                    }
                 ))
             )
         };
@@ -121,6 +151,7 @@ pub fn convert_to_type(
                 val,
                 left_location,
                 right_location,
+                caller_info,
                 explicit,
             );
         }

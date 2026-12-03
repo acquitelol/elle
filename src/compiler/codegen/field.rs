@@ -63,6 +63,7 @@ impl Codegen<'_> for FieldAccess {
                 compiled,
                 &self.location,
                 &self.location,
+                None,
                 false,
             );
 

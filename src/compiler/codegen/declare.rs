@@ -168,8 +168,9 @@ impl Codegen<'_> for Declare {
                     ret_ty,
                     global.ty.clone().unwrap(),
                     value,
-                    &self.location,
-                    &self.location,
+                    &self.location.clone(),
+                    &self.location.clone(),
+                    ctx.parent_location.clone().or(Some(self.location)),
                     false,
                 );
 
@@ -211,7 +212,8 @@ impl Codegen<'_> for Declare {
                     local_ty.clone(),
                     value,
                     &self.location,
-                    &self.value_location,
+                    &self.value_location.clone(),
+                    ctx.parent_location.clone().or(Some(self.value_location)),
                     false,
                 )
             };

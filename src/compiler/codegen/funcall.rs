@@ -228,6 +228,7 @@ impl Codegen<'_> for FunctionCall {
                 &call_location,
                 &mut tmp_function,
                 ctx.ty.clone(),
+                ctx.parent_location.clone(),
                 ctx.is_return,
             );
         }
@@ -320,6 +321,7 @@ impl Codegen<'_> for FunctionCall {
                             val,
                             &parameter.0,
                             &parameter.0,
+                            ctx.parent_location.clone().or(Some(call_location.clone())),
                             false,
                         ),
                         no_fmt,
@@ -396,6 +398,7 @@ impl Codegen<'_> for FunctionCall {
                                 &call_location,
                                 &mut tmp_function,
                                 None,
+                                ctx.parent_location.clone(),
                                 false,
                             );
                         }
@@ -444,6 +447,7 @@ impl Codegen<'_> for FunctionCall {
                             &call_location,
                             &mut tmp_function,
                             None,
+                            ctx.parent_location.clone(),
                             false,
                         );
                     }

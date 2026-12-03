@@ -32,6 +32,7 @@ pub fn generate_global(this: GlobalSource, compiler: &mut Compiler, module: &Ref
                     is_return: false,
                     is_generic: false,
                     is_field_access: false,
+                    parent_location: Some(this.location),
                 },
             )
             .unwrap()

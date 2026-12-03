@@ -25,8 +25,9 @@ impl Codegen<'_> for Conversion {
             first,
             self.r#type.unwrap(),
             val,
-            &self.location,
-            &self.location,
+            &self.location.clone(),
+            &self.location.clone(),
+            ctx.parent_location.clone().or(Some(self.location)),
             self.explicit,
         ))
     }

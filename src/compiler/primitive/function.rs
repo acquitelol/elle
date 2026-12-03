@@ -10,7 +10,7 @@ use crate::{
         },
     },
     elle_error, hashmap, is_generic,
-    lexer::enums::{Location, Token, TokenKind, ValueKind},
+    lexer::enums::{Location, MutRc, Token, TokenKind, ValueKind},
     parser::enums::{AstNode, Declare, FunctionSource, Literal},
 };
 
@@ -20,6 +20,7 @@ pub fn generate_function(
     lambda: bool,
     known_generics: HashMap<String, Type>,
     module: &RefCell<Module>,
+    parent_location: Option<MutRc<Location>>,
 ) -> Function {
     let mut func = Function {
         linkage: if this.public || &this.name == "main" {
@@ -68,6 +69,7 @@ pub fn generate_function(
         is_return: false,
         is_generic: false,
         is_field_access: false,
+        parent_location: parent_location.or(Some(this.location.clone())),
     };
 
     for argument in &this.arguments {

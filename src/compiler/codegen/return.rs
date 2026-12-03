@@ -27,8 +27,9 @@ impl Codegen<'_> for Return {
                 ty.clone(),
                 ret_ty,
                 val.clone(),
-                &self.location,
-                &self.location,
+                &self.location.clone(),
+                &self.location.clone(),
+                ctx.parent_location.clone().or(Some(self.location.clone())),
                 false,
             ));
         }

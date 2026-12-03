@@ -150,6 +150,7 @@ impl Codegen<'_> for StructLiteral {
                     value,
                     &location,
                     &location,
+                    ctx.parent_location.clone(),
                     false,
                 )
             };
@@ -199,6 +200,7 @@ impl Codegen<'_> for StructLiteral {
                     val,
                     &self.location,
                     &self.location,
+                    ctx.parent_location.clone().or(Some(self.location.clone())),
                     false,
                 );
 

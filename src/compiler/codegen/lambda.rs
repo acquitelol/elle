@@ -149,12 +149,13 @@ impl Codegen<'_> for Lambda {
                     .and_then(|ty| (!ty.has_generic_type()).then_some(ty)),
                 body: if ctx.is_generic { vec![] } else { self.value },
                 location: self.location.clone(),
-                return_location: self.location,
+                return_location: self.location.clone(),
             },
             compiler,
             true,
             hashmap![],
             ctx.module,
+            Some(self.location),
         );
 
         if ctx.is_generic

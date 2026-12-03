@@ -46,6 +46,7 @@ impl Codegen<'_> for Buffer {
             val,
             &self.location,
             &self.location,
+            None,
             true,
         );
 

@@ -68,6 +68,7 @@ pub fn create_monomorphized_function(
     call_location: &MutRc<Location>,
     tmp_function: &mut Function,
     ty: Option<Type>,
+    parent_location: Option<MutRc<Location>>,
     // if this call being monomorphized is at the return step
     // consider:
     //
@@ -181,6 +182,7 @@ pub fn create_monomorphized_function(
                             is_return: false,
                             is_generic: true,
                             is_field_access: false,
+                            parent_location: parent_location.clone()
                         }
                     )
                     .unwrap_or_else(|| elle_error!(parameter.0.borrow().error(
@@ -311,6 +313,7 @@ pub fn create_monomorphized_function(
                                 })
                             }),
                             is_field_access: false,
+                            parent_location: None,
                         },
                     )
                     .unwrap()
@@ -487,6 +490,7 @@ pub fn create_monomorphized_function(
                     false,
                     known_generics.clone(),
                     module,
+                    Some(call_location.clone()),
                 );
 
                 module.borrow_mut().add_function(function.clone());

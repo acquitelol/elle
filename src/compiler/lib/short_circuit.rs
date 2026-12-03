@@ -46,6 +46,7 @@ pub fn handle_short_circuiting_operation(
                 is_return,
                 is_generic: false,
                 is_field_access: false,
+                parent_location: None,
             },
         )
         .unwrap_or_else(|| {
@@ -73,11 +74,8 @@ pub fn handle_short_circuiting_operation(
 
     let mut left_tmp_jmp = compiler.new_temporary(Some(&kind.to_string()), true);
 
-    func.borrow_mut().assign_instruction(
-        &left_tmp_jmp,
-        &left_ty,
-        Instruction::Copy(left_val),
-    );
+    func.borrow_mut()
+        .assign_instruction(&left_tmp_jmp, &left_ty, Instruction::Copy(left_val));
 
     match kind {
         TokenKind::And => {
@@ -112,6 +110,7 @@ pub fn handle_short_circuiting_operation(
                 is_return,
                 is_generic: false,
                 is_field_access: false,
+                parent_location: None,
             },
         )
         .unwrap_or_else(|| {
@@ -137,11 +136,8 @@ pub fn handle_short_circuiting_operation(
 
     let mut right_tmp_jmp = compiler.new_temporary(Some(&kind.to_string()), true);
 
-    func.borrow_mut().assign_instruction(
-        &right_tmp_jmp,
-        &right_ty,
-        Instruction::Copy(right_val),
-    );
+    func.borrow_mut()
+        .assign_instruction(&right_tmp_jmp, &right_ty, Instruction::Copy(right_val));
 
     // This is the same for AND and OR
     func.borrow_mut().add_instruction(Instruction::JumpNonZero(
