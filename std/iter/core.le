@@ -140,6 +140,10 @@ fn Iterator::collect<T, AnyEnded>(Iterator<T, AnyEnded> self) {
     return res;
 }
 
+fn Iterator::into<U, T, AnyEnded>(Iterator<T, AnyEnded> self) -> U {
+    return U::from_iter(self);
+}
+
 fn Iterator::single<T>(Iterator<T, DoubleEnded> self) -> Iterator<T, SingleEnded> {
     return Iterator {
         env = self.env,
