@@ -705,11 +705,11 @@ fn string::format(ElleMeta meta, string fmt, ...args) @fmt -> string {
     return __internal_fmt(fmt, meta, args);
 }
 
-fn string::pad_left_with(string self, u64 width, string sb) {
+fn string::pad_right_with(string self, u64 width, string sb) {
     return "{}{}".__internal_formatter_do_not_use_unless_you_know_what_youre_doing__(self, sb.repeat(width - self.len()));
 }
 
-fn string::pad_right_with(string self, u64 width, string sb) {
+fn string::pad_left_with(string self, u64 width, string sb) {
     return "{}{}".__internal_formatter_do_not_use_unless_you_know_what_youre_doing__(sb.repeat(width - self.len()), self);
 }
 
