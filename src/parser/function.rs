@@ -1,7 +1,7 @@
 use std::cell::RefCell;
 
 use crate::{
-    cfg_attr,
+    META_STRUCT_NAME, Warning, cfg_attr,
     compiler::qbe::r#type::Type,
     elle_error, is_type,
     lexer::enums::{Attribute, Location, MutRc, Token, TokenKind, ValueKind},
@@ -9,7 +9,7 @@ use crate::{
         enums::{BlockStatement, FunctionSource, IfStatement, VariadicStart, WhileLoopStatement},
         statement::Shared,
     },
-    set_end, Warning, META_STRUCT_NAME,
+    set_end,
 };
 
 use super::{
@@ -318,13 +318,14 @@ impl<'a> Function<'a> {
                         let mut alias = self.parser.get_identifier();
 
                         if let Some(token) = self.parser.tokens.get(self.parser.position + 1)
-                            && token.kind == TokenKind::DoubleColon {
-                                self.parser.advance(); // past namespace
-                                self.parser.advance(); // past ::
+                            && token.kind == TokenKind::DoubleColon
+                        {
+                            self.parser.advance(); // past namespace
+                            self.parser.advance(); // past ::
 
-                                let identifier = self.parser.get_identifier();
-                                alias = format!("{alias}.{identifier}");
-                            }
+                            let identifier = self.parser.get_identifier();
+                            alias = format!("{alias}.{identifier}");
+                        }
 
                         if external {
                             unaliased = Some(name);

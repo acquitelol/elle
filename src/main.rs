@@ -15,7 +15,7 @@
     clippy::or_fun_call,
     clippy::cast_precision_loss
 )]
-#![feature(if_let_guard)]
+#![feature(path_absolute_method)]
 use std::collections::{HashMap, HashSet};
 use std::env;
 use std::fs::remove_file;
@@ -310,6 +310,28 @@ async fn main() -> ExitCode {
         Server::new(stdin, stdout, socket).serve(service).await;
     }
 
+    let Some(input_path) = input_path else {
+        eprintln!("ERROR: no input is provided");
+        eprintln!("Usage: {program} <main.le>");
+        return ExitCode::FAILURE;
+    };
+
+    let leaked: &'static mut str = Box::leak(
+        format!(
+            "{}",
+            Path::new(&input_path)
+                .parent()
+                .unwrap()
+                .absolute()
+                .unwrap()
+                .to_str()
+                .unwrap()
+        )
+        .into_boxed_str(),
+    );
+
+    unsafe { CALL_PATH = Some(leaked) };
+
     if emit_qbe && emit_asm {
         elle_error!(Location::base().basic_error(format!(
             "{}Cannot generate both assembly and QBE.",
@@ -327,12 +349,6 @@ async fn main() -> ExitCode {
         BACKUP_ALLOCATOR_NAME
     } else {
         PRIMARY_ALOCATOR_NAME
-    };
-
-    let Some(input_path) = input_path else {
-        eprintln!("ERROR: no input is provided");
-        eprintln!("Usage: {program} <main.le>");
-        return ExitCode::FAILURE;
     };
 
     let loc = Rc::new(RefCell::new(Location::default(input_path.clone())));

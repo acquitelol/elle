@@ -1,10 +1,10 @@
 #![allow(clippy::cognitive_complexity, clippy::single_match)]
 use std::cell::RefCell;
+use std::env::{current_dir, set_current_dir};
 use std::iter::FromIterator;
 use std::rc::Rc;
 
 use std::fs;
-use tower_lsp::lsp_types::FileOperationPatternKind::File;
 
 use super::enums::{
     Address, Argument, ArrayLength, ArrayLiteral, AstNode, BinaryOperation, BitwiseNot, Buffer,
@@ -16,7 +16,7 @@ use super::enums::{
 use super::parser::{EnumPool, StructPool, create_generic_struct};
 use crate::compiler::qbe::r#type::Type;
 use crate::lexer::enums::{Attribute, MutRc};
-use crate::misc::constants::ITER_CONSTANT;
+use crate::misc::constants::{CALL_PATH, ITER_CONSTANT, get_CALL_PATH};
 use crate::parser::enums::{BlockStatement, TupleDeclare, WhileLoopStatement};
 use crate::{
     GENERIC_END, GENERIC_IDENTIFIER,
@@ -4048,14 +4048,7 @@ impl<'a> Statement<'a> {
     fn parse_embed(&mut self) -> AstNode {
         let location = self.current_token().location;
         let position = self.position;
-
-        if self.current_token().tagged {
-            elle_error!(format!(
-                "hover\n{}\n{}\n#embed(file_path)\n",
-                self.current_token().location.borrow().display_plain(false),
-                self.current_token().location.borrow().display_plain(true),
-            ));
-        }
+        let tagged = self.current_token().tagged;
 
         self.advance();
         self.expect_tokens(&[TokenKind::LeftParenthesis]);
@@ -4064,7 +4057,29 @@ impl<'a> Statement<'a> {
         self.expect_tokens(&[TokenKind::StringLiteral]);
 
         let path = self.current_token().value.get_string_inner().unwrap();
-        let contents = fs::read_to_string(path).unwrap();
+
+        let previous =
+            current_dir().unwrap_or_else(|err| panic!("Failed to get the current dir: {err}"));
+
+        set_current_dir(get_CALL_PATH!())
+            .unwrap_or_else(|err| panic!("Failed to set the current dir: {err}"));
+
+        let contents = fs::read_to_string(path.clone()).unwrap_or_else(|err| {
+            elle_error!(&location.borrow().error(format!(
+                "Could not find file with path:\n{path}\nError: {err}"
+            )))
+        });
+
+        set_current_dir(previous)
+            .unwrap_or_else(|err| panic!("Failed to set the current dir: {err}"));
+
+        if tagged {
+            elle_error!(format!(
+                "hover\n{}\n{}\n#embed(\"{path}\") = \"{contents}\"\n",
+                self.current_token().location.borrow().display_plain(false),
+                self.current_token().location.borrow().display_plain(true),
+            ));
+        }
 
         self.advance();
         self.expect_tokens(&[TokenKind::RightParenthesis]);

@@ -1,10 +1,10 @@
 use crate::{
-    cfg_attr,
+    FORMAT_CONSTANT, GENERIC_END, GENERIC_IDENTIFIER, INTERNAL_FORMATTER, cfg_attr,
     compiler::qbe::r#type::Type,
     elle_error, hashmap,
     lexer::enums::{Attribute, Location, MutRc, Token, TokenKind, ValueKind},
     misc::{colors::*, interleave_with},
-    set_end, FORMAT_CONSTANT, GENERIC_END, GENERIC_IDENTIFIER, INTERNAL_FORMATTER,
+    set_end,
 };
 
 use super::{
@@ -266,18 +266,20 @@ impl<'a> Struct<'a> {
                     self.parser.expect_tokens(&[TokenKind::RightBlockBrace]);
                     set_end!(location, self.parser);
 
-                    elle_error!(location
-                        .borrow()
-                        .with_extra_info(format!(
-                            "Note: replace `{} {}[{}]` with `{}[{}] {}`",
-                            ty.display(),
-                            name,
-                            size.display(),
-                            ty.display(),
-                            size.display(),
-                            name
-                        ))
-                        .error("Cannot declare a static array using this syntax."))
+                    elle_error!(
+                        location
+                            .borrow()
+                            .with_extra_info(format!(
+                                "Note: replace `{} {}[{}]` with `{}[{}] {}`",
+                                ty.display(),
+                                name,
+                                size.display(),
+                                ty.display(),
+                                size.display(),
+                                name
+                            ))
+                            .error("Cannot declare a static array using this syntax.")
+                    )
                 }
 
                 self.parser.expect_tokens(&[TokenKind::Comma]);
