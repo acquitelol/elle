@@ -81,6 +81,7 @@ impl Codegen<'_> for Declare {
                                 kind: TokenKind::IntegerLiteral,
                                 value: ValueKind::Number(size as i128),
                                 location: self.location.clone(),
+                                numeric_cast: None,
                                 tagged: false,
                             })),
                             location: self.location.clone(),

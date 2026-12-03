@@ -397,8 +397,8 @@ macro_rules! is_type {
 /// [`token`]: $token:expr
 #[macro_export]
 macro_rules! token_to_node {
-    ($token:expr, $self:expr) => {
-        match $token.kind {
+    ($token:expr, $self:expr) => {{
+        let res = match $token.kind {
             TokenKind::TrueLiteral => {
                 $crate::bool_hover!($token, $self.current_token().location, true);
 
@@ -426,8 +426,18 @@ macro_rules! token_to_node {
                 location: $token.location.clone(),
                 tagged: $token.tagged,
             }),
+        };
+
+        match $token.numeric_cast.clone() {
+            Some(numeric_cast) => AstNode::Conversion(Conversion {
+                r#type: Some(Type::numeric_cast_to_type(&numeric_cast)),
+                value: Box::new(res),
+                location: $token.location.clone(),
+                explicit: true,
+            }),
+            None => res,
         }
-    };
+    }};
 }
 
 /// Increments [`i`] if [`i`] + 1 is less than [`chars`]'s length

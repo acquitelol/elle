@@ -13,6 +13,7 @@ use std/collections/array;
 use std/collections/stack;
 use std/collections/deque;
 use std/vectors;
+use std/numeric;
 use std/option;
 use std/result;
 use std/limits;

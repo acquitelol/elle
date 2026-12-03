@@ -242,6 +242,22 @@ impl Type {
         }
     }
 
+    pub fn numeric_cast_to_type(cast: &str) -> Self {
+        match cast {
+            "i8" => Self::Byte,
+            "i16" => Self::Halfword,
+            "i32" => Self::Word,
+            "i64" => Self::Long,
+            "u8" => Self::UnsignedByte,
+            "u16" => Self::UnsignedHalfword,
+            "u32" => Self::UnsignedWord,
+            "u64" => Self::UnsignedLong,
+            "f32" => Self::Single,
+            "f64" => Self::Double,
+            _ => unreachable!(),
+        }
+    }
+
     pub fn strict_id(&self) -> String {
         match self {
             x if x.is_string() => "string".into(),

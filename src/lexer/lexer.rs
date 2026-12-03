@@ -98,12 +98,13 @@ impl Lexer<'_> {
                 kind,
                 value,
                 location: Rc::new(RefCell::new(location)),
+                numeric_cast: None,
                 tagged,
             });
         }
 
         if c.is_ascii_digit() {
-            let (kind, value) = self.consume_number_literal(start_row, start_col);
+            let (kind, value, numeric_cast) = self.consume_number_literal(start_row, start_col);
             let location = self.get_location(start_row, start_col);
             let mut tagged = location.contains(&Position::from_tuple(self.relative_loc));
 
@@ -119,6 +120,7 @@ impl Lexer<'_> {
                 kind,
                 value,
                 location: Rc::new(RefCell::new(location)),
+                numeric_cast,
                 tagged,
             });
         }
@@ -494,6 +496,7 @@ impl Lexer<'_> {
             kind,
             value,
             location: Rc::new(RefCell::new(location)),
+            numeric_cast: None,
             tagged,
         })
     }
@@ -654,11 +657,12 @@ impl Lexer<'_> {
         &mut self,
         start_row: usize,
         start_col: usize,
-    ) -> (TokenKind, ValueKind) {
+    ) -> (TokenKind, ValueKind, Option<String>) {
         let start = self.position;
         let mut float = false;
         let mut scientific = false;
         let mut radix = 10;
+        let mut numeric_cast = None;
 
         while !self.is_eof()
             && (self.current_char().is_digit(radix)
@@ -773,8 +777,24 @@ impl Lexer<'_> {
             }
         }
 
+        // numeric cast
+        if "uif".contains(self.current_char()) {
+            let start = self.position;
+            self.advance();
+
+            while self.current_char().is_ascii_digit() {
+                self.advance();
+            }
+
+            numeric_cast = Some(self.input[start..self.position].to_string());
+        }
+
         if float {
-            (TokenKind::FloatingPoint, ValueKind::String(literal.clone()))
+            (
+                TokenKind::FloatingPoint,
+                ValueKind::String(literal.clone()),
+                numeric_cast,
+            )
         } else {
             (
                 // 10 = INT_MAX digits
@@ -784,6 +804,7 @@ impl Lexer<'_> {
                     TokenKind::IntegerLiteral
                 },
                 ValueKind::Number(literal.parse().unwrap()),
+                numeric_cast,
             )
         }
     }

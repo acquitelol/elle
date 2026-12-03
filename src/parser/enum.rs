@@ -6,7 +6,7 @@ use crate::{
     elle_error, enum_hover,
     lexer::enums::{Attribute, Location, MutRc, Token, TokenKind, ValueKind},
     misc::{
-        colors::{get_GREEN, get_RESET, GREEN, RESET},
+        colors::{GREEN, RESET, get_GREEN, get_RESET},
         constants::{EQUALS_CONSTANT, FORMAT_CONSTANT, HASH_CONSTANT},
     },
     parser::enums::{
@@ -188,12 +188,13 @@ impl<'a> Enum<'a> {
             let mut inner = None;
 
             if seen.contains(&variant) {
-                elle_error!(self
-                    .parser
-                    .current_token()
-                    .location
-                    .borrow()
-                    .error(format!("Cannot redefine variant '{variant}'")))
+                elle_error!(
+                    self.parser
+                        .current_token()
+                        .location
+                        .borrow()
+                        .error(format!("Cannot redefine variant '{variant}'"))
+                )
             } else {
                 seen.insert(variant.clone());
             }
@@ -250,6 +251,7 @@ impl<'a> Enum<'a> {
                         ValueKind::Number(variants.len() as i128 + offset.unwrap_or(0))
                     },
                     location: location.clone(),
+                    numeric_cast: None,
                     tagged: false,
                 };
 

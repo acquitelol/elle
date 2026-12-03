@@ -1,0 +1,54 @@
+global pub;
+
+fn u8::from<T>(T value) {
+    return #cast(u8, value);
+}
+
+fn u16::from<T>(T value) {
+    return #cast(u16, value);
+}
+
+fn u32::from<T>(T value) {
+    return #cast(u32, value);
+}
+
+fn u64::from<T>(T value) {
+    return #cast(u64, value);
+}
+
+fn i8::from<T>(T value) {
+    return #cast(i8, value);
+}
+
+fn i16::from<T>(T value) {
+    return #cast(i16, value);
+}
+
+fn i32::from<T>(T value) {
+    return #cast(i32, value);
+}
+
+fn i64::from<T>(T value) {
+    return #cast(i64, value);
+}
+
+fn bool::from<T>(T value) {
+    return #cast(bool, value);
+}
+
+fn char::from<T>(T value) {
+    return #cast(char, value);
+}
+
+fn f32::from<T>(T value) {
+    return #cast(f32, value);
+}
+
+fn f64::from<T>(T value) {
+    return #cast(f64, value);
+}
+
+external fn i64::truncate(i64 self) -> i32;
+external fn i32::promote(i32 self) -> i64;
+external fn i64::mod(i64 self, i64 other) -> i64;
+external fn i32::mod(i32 self, i32 other) -> i32;

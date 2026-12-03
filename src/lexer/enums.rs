@@ -780,6 +780,7 @@ pub struct Token {
     pub kind: TokenKind,
     pub value: ValueKind,
     pub location: MutRc<Location>,
+    pub numeric_cast: Option<String>,
     pub tagged: bool,
 }
 
@@ -840,6 +841,7 @@ impl Token {
             kind: TokenKind::Identifier,
             value: ValueKind::String(ident.into()),
             location: Rc::new(RefCell::new(Location::base())),
+            numeric_cast: None,
             tagged: false,
         }
     }
