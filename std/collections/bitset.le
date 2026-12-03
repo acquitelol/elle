@@ -1,0 +1,71 @@
+global pub;
+
+struct BitSet {
+    u64[] data,
+    u64 size
+}
+
+fn BitSet::new(u64 size) -> BitSet {
+    return BitSet {
+        data = Array::with_capacity<u64>((size + 63) / 64).fill(0).filled(),
+        size
+    };
+}
+
+fn BitSet::len(BitSet self) {
+    return self.size;
+}
+
+fn BitSet::is_empty(BitSet self) {
+    return self.size == 0;
+}
+
+fn BitSet::get_unchecked(BitSet self, u64 index) {
+    return (self.data.elements[index / 64] & (1 << index % 64)) != 0;
+}
+
+fn BitSet::get(BitSet self, u64 index) -> bool {
+    if index >= self.size { return false; }
+    return self.get_unchecked(index);
+}
+
+fn BitSet::set_unchecked(BitSet self, u64 index) {
+    self.data.elements[index / 64] |= 1 << index % 64;
+}
+
+fn BitSet::set(BitSet self, u64 index) {
+    if index >= self.size { return; }
+    self.set_unchecked(index);
+}
+
+fn BitSet::unset_unchecked(BitSet self, u64 index) {   
+    self.data.elements[index / 64] &= ~(1 << index % 64);
+}
+
+fn BitSet::unset(BitSet self, u64 index) {
+    if index >= self.size { return; }
+    self.unset_unchecked(index);
+}
+
+fn BitSet::toggle_unchecked(BitSet self, u64 index) {
+    self.data.elements[index / 64] ^= 1 << index % 64;
+}
+
+fn BitSet::toggle(BitSet self, u64 index) {
+    if index >= self.size { return; }
+    self.toggle_unchecked(index);
+}
+
+fn BitSet::clear(BitSet self) {
+    for i := 0u64; i < self.data.len(); i += 1 {
+        self.data[i] = 0;
+    }
+}
+
+fn BitSet::__load__(BitSet self, u64 index) {
+    return self.get(index);
+}
+
+fn BitSet::__store__(BitSet self, u64 index, bool value) {
+    return value ? self.set(index) : self.unset(index);
+}
