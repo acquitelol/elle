@@ -25,3 +25,23 @@ fn sleep(i32 seconds) @alias(libc::sleep);
     mem::memset(&x, value, #size(T));
     return x;
 }
+
+!external fn std::fill<T>(T x) -> T {
+    mem::memset(&x, 0, #size(T));
+    return x;
+}
+
+!external fn std::fill_with<T>(T x, i32 value) -> T {
+    mem::memset(&x, value, #size(T));
+    return x;
+}
+
+!external fn std::fill_by_components<T>(T x, u64 size) -> T {
+    mem::memset(&x, 0, size);
+    return x;
+}
+
+!external fn std::fill_by_components_with<T>(T x, u64 size, i32 value) -> T {
+    mem::memset(&x, value, size);
+    return x;
+}

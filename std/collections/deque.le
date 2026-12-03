@@ -39,7 +39,7 @@ fn Deque::is_empty<T>(Deque<T> self) {
 }
 
 !pub fn Deque::resize<T>(Deque<T> *self, u64 new_capacity) {
-    new_data := Array::with_capacity<T>(new_capacity).filled();
+    new_data := Array::with_capacity<T>(new_capacity).as_full();
 
     for i in 0..self.size {
         new_data[i] = self.data[(self.front + i) % self.data.len()];

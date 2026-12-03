@@ -628,7 +628,7 @@ fn Array::fill<T>(T[] self, T element) {
 }
 
 /// Sets `self.size` to `self.capacity`, essentially filling `self` without setting any values
-fn Array::filled<T>(T[] self) {
+fn Array::as_full<T>(T[] self) {
     self.size = self.capacity;
     return self;
 }

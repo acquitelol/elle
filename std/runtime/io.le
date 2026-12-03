@@ -183,7 +183,7 @@ fn io::read_to_string(string path) -> string {
     file_size := io::ftell(file);
     io::fseek(file, 0, 0);
 
-    data := Array::with_capacity<char>(file_size + 1).filled();
+    data := Array::with_capacity<char>(file_size + 1).as_full();
     read_size := io::fread(data.elements, #size(char), file_size, file);
 
     data.resize(read_size);
@@ -203,7 +203,7 @@ fn io::read_file_binary(string path) -> u8[] {
     file_size := io::ftell(file);
     io::fseek(file, 0, 0);
 
-    data := Array::with_capacity<u8>(file_size).filled();
+    data := Array::with_capacity<u8>(file_size).as_full();
     read_size := io::fread(data.elements, #size(u8), file_size, file);
 
     data.resize(read_size);

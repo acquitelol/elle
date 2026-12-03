@@ -7,7 +7,7 @@ struct BitSet {
 
 fn BitSet::new(u64 size) -> BitSet {
     return BitSet {
-        data = Array::with_capacity<u64>((size + 63) / 64).fill(0).filled(),
+        data = Array::filled<u64>((size + 63) / 64),
         size
     };
 }

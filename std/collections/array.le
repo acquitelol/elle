@@ -51,7 +51,7 @@ fn Array::to_bytes<T>(T[] self) {
 }
 
 fn Array::bytes(u64 capacity) {
-    return Array::with_capacity<u8>(capacity).filled();
+    return Array::with_capacity<u8>(capacity).as_full();
 }
 
 fn Array::filled<T>(u64 capacity) -> T[] {
@@ -191,9 +191,9 @@ external fn `Array.resize.0.2.15.1`(string[] self, i32 new_capacity);
 // Functions emitted as a result of io::read_file_binary for the VLA
 external fn `Array.with_capacity.0.4.1`(u64 capacity) -> u8[];
 external fn `Array.resize.0.4.1`(u8[] self, u64 new_capacity);
-external fn `Array.filled.0.4.1`(u8[] self) -> u8[];
+external fn `Array.as_full.0.4.1`(u8[] self) -> u8[];
 
 // Functions emitted as a result of io::read_file_binary for the VLA
 external fn `Array.with_capacity.0.15.1`(u64 capacity) -> char[];
 external fn `Array.resize.0.15.1`(char[] self, u64 new_capacity);
-external fn `Array.filled.0.15.1`(char[] self) -> char[];
+external fn `Array.as_full.0.15.1`(char[] self) -> char[];
