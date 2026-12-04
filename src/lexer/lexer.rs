@@ -735,6 +735,22 @@ impl Lexer<'_> {
                 )))
             });
 
+            let exponent_base = literal.split('e').nth(1).unwrap_or_else(|| {
+                elle_error!(self.get_location(start_row, start_col).error(format!(
+                    "Failed to get the base string of {literal} for scientific literal"
+                )))
+            });
+
+            let exponent = exponent_base.parse::<f64>().unwrap_or_else(|err| {
+                elle_error!(self.get_location(start_row, start_col).error(format!(
+                    "Failed to parse the exponent {exponent_base} of scientific literal into a float\n{err}"
+                )))
+            });
+
+            if exponent < 0f64 {
+                float = true;
+            }
+
             let base = if float {
                 base_string
                     .parse::<f64>()
@@ -749,18 +765,6 @@ impl Lexer<'_> {
             .unwrap_or_else(|err| {
                 elle_error!(self.get_location(start_row, start_col).error(format!(
                     "Failed to parse the base {base_string} of scientific literal into a number\n{err}"
-                )))
-            });
-
-            let exponent_base = literal.split('e').nth(1).unwrap_or_else(|| {
-                elle_error!(self.get_location(start_row, start_col).error(format!(
-                    "Failed to get the base string of {literal} for scientific literal"
-                )))
-            });
-
-            let exponent = exponent_base.parse::<f64>().unwrap_or_else(|err| {
-                elle_error!(self.get_location(start_row, start_col).error(format!(
-                    "Failed to parse the exponent {exponent_base} of scientific literal into a float\n{err}"
                 )))
             });
 
