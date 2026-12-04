@@ -4049,6 +4049,7 @@ impl<'a> Statement<'a> {
         let location = self.current_token().location;
         let position = self.position;
         let tagged = self.current_token().tagged;
+        let slice = self.current_token().kind == TokenKind::EmbedSlice;
 
         self.advance();
         self.expect_tokens(&[TokenKind::LeftParenthesis]);
@@ -4075,9 +4076,10 @@ impl<'a> Statement<'a> {
 
         if tagged {
             elle_error!(format!(
-                "hover\n{}\n{}\n#embed(\"{path}\") = \"{contents}\"\n",
-                self.current_token().location.borrow().display_plain(false),
-                self.current_token().location.borrow().display_plain(true),
+                "hover\n{}\n{}\n#{}(\"{path}\") = \"{contents}\"\n",
+                location.borrow().display_plain(false),
+                location.borrow().display_plain(true),
+                if slice { "embed_slice" } else { "embed" },
             ));
         }
 
@@ -4086,10 +4088,34 @@ impl<'a> Statement<'a> {
 
         let mut expression = AstNode::Literal(Literal {
             kind: TokenKind::StringLiteral,
-            value: ValueKind::String(contents),
+            value: ValueKind::String(contents.clone()),
             location: location.clone(),
             tagged: false,
         });
+
+        if slice {
+            expression = AstNode::FunctionCall(FunctionCall {
+                namespace_token: Token::from_ident("Array"),
+                name_token: Token::from_ident("string_slice_by_components"),
+                name: "Array.string_slice_by_components".into(),
+                generics: vec![],
+                parameters: vec![
+                    (location.clone(), expression),
+                    (
+                        location.clone(),
+                        AstNode::Literal(Literal {
+                            kind: TokenKind::IntegerLiteral,
+                            value: ValueKind::Number(contents.len() as i128),
+                            location: location.clone(),
+                            tagged,
+                        }),
+                    ),
+                ],
+                type_method: false,
+                ignore_no_def: false,
+                location: location.clone(),
+            });
+        }
 
         if let Some(token) = self.advance_opt() {
             match token.kind {
@@ -4467,7 +4493,7 @@ impl<'a> Statement<'a> {
             TokenKind::Free => self.parse_free(),
             TokenKind::SetAllocator => self.parse_set_allocator(),
             TokenKind::ResetAllocator => self.parse_reset_allocator(),
-            TokenKind::Embed => self.parse_embed(),
+            TokenKind::Embed | TokenKind::EmbedSlice => self.parse_embed(),
             TokenKind::Cast => self.parse_type_conversion(),
             TokenKind::Let => let_declare_error!(self.current_token().location),
             TokenKind::LeftParenthesis => {

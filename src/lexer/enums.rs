@@ -115,6 +115,7 @@ pub enum TokenKind {
     Cast,
     Enum,
     Embed,
+    EmbedSlice,
 }
 
 impl TokenKind {

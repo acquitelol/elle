@@ -2317,6 +2317,7 @@ The current existing directives are:
 | Reset allocator        | Sets the current allocator back to `#env.default_allocator`. **Does not call `#env.allocator.free_self`.**      | `#reset_allocator()`        |
 | Type conversion        | Uses a set of rules to convert `cast_expr` to type `T`. If it fails, it will throw a compile-time error.        | `#cast(T, cast_expr)`       |
 | Embed file             | Embeds the contents of the file provided as a string literal in the program.                                    | `#embed(file_path)`         |
+| Embed file as slice    | Embeds the contents of the file provided by Array::string_slice_by_components in the program.                   | `#embed_slice(file_path)`   |
 
 #
 
