@@ -5,7 +5,6 @@ use std::env;
 global!(STD_LIB_PATH: &str = ".local/include/elle", get_STD_LIB_PATH);
 global!(RUNTIME_PATH: &str = ".local/lib", get_RUNTIME_PATH);
 global!(BUILD_PATH: &str = "./.build/", get_BUILD_PATH);
-global!(CALL_PATH: &str = ".", get_CALL_PATH);
 global!(MAIN_ID: &str = "__internal.elle.__main__", get_MAIN_ID);
 global!(TARGET: &str = env::consts::OS, _get_TARGET);
 global!(ARCH: &str = env::consts::ARCH, _get_ARCH);

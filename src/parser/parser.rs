@@ -473,6 +473,7 @@ pub struct Parser {
     pub global_public: bool,
     pub global_external: bool,
     pub warnings: Warnings,
+    pub input_path: String,
 }
 
 impl Parser {
@@ -482,6 +483,7 @@ impl Parser {
         enum_pool: EnumPool,
         init_methods: GlobalInit,
         warnings: Warnings,
+        input_path: String,
     ) -> Self {
         Self {
             tokens,
@@ -493,6 +495,7 @@ impl Parser {
             global_public: false,
             global_external: false,
             warnings,
+            input_path,
         }
     }
 

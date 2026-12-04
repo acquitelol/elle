@@ -2,6 +2,7 @@
 use std::cell::RefCell;
 use std::env::{current_dir, set_current_dir};
 use std::iter::FromIterator;
+use std::path::Path;
 use std::rc::Rc;
 
 use std::fs;
@@ -39,6 +40,7 @@ pub struct Shared<'a> {
     pub known_generics: &'a Vec<Type>,
     pub addr_only: bool,
     pub tmp_counter: &'a RefCell<u64>,
+    pub input_path: &'a String,
 }
 
 pub struct Statement<'a> {
@@ -4062,8 +4064,14 @@ impl<'a> Statement<'a> {
         let previous =
             current_dir().unwrap_or_else(|err| panic!("Failed to get the current dir: {err}"));
 
-        set_current_dir(get_CALL_PATH!())
-            .unwrap_or_else(|err| panic!("Failed to set the current dir: {err}"));
+        set_current_dir(
+            Path::new(self.shared.input_path)
+                .parent()
+                .unwrap()
+                .absolute()
+                .unwrap_or(Path::new(".").to_path_buf()),
+        )
+        .unwrap_or_else(|err| panic!("Failed to set the current dir: {err}"));
 
         let contents = fs::read_to_string(path.clone()).unwrap_or_else(|err| {
             elle_error!(&location.borrow().error(format!(

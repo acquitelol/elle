@@ -437,6 +437,7 @@ impl<'a> Function<'a> {
                     known_generics: &vec![],
                     addr_only: false,
                     tmp_counter: &RefCell::new(0),
+                    input_path: &self.parser.input_path,
                 },
             )
             .parse();

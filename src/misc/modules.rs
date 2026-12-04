@@ -179,6 +179,7 @@ pub fn lex_and_parse(
         enum_pool.borrow().to_owned(),
         init_methods.borrow().to_owned(),
         warnings.clone(),
+        input_path.clone(),
     );
 
     let mut fallback = vec![];

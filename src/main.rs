@@ -316,22 +316,6 @@ async fn main() -> ExitCode {
         return ExitCode::FAILURE;
     };
 
-    let leaked: &'static mut str = Box::leak(
-        format!(
-            "{}",
-            Path::new(&input_path)
-                .parent()
-                .unwrap()
-                .absolute()
-                .unwrap()
-                .to_str()
-                .unwrap()
-        )
-        .into_boxed_str(),
-    );
-
-    unsafe { CALL_PATH = Some(leaked) };
-
     if emit_qbe && emit_asm {
         elle_error!(Location::base().basic_error(format!(
             "{}Cannot generate both assembly and QBE.",
