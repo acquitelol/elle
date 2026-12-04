@@ -72,6 +72,10 @@ fn Array::filled<T>(u64 capacity) -> T[] {
     return Array::with_capacity<T>(capacity).fill(0);
 }
 
+fn Array::filled_with<T>(u64 capacity, T value) -> T[] {
+    return Array::with_capacity<T>(capacity).fill(value);
+}
+
 fn Array::slice_from_raw_parts<T>(u64 size, T *elements) {
     self := #alloc(Array<T>);
     self.size = size;
