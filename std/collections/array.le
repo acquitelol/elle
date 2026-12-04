@@ -46,12 +46,12 @@ fn Array::string_slice_by_components(string str, u64 size) -> char[] {
     return self;
 }
 
-fn Array::slice_to<T>(u8[] self) -> T {
+fn Array::cast<T>(u8[] self) -> T {
     return *#cast(T *, self.elements);
 }
 
 fn Array::read<T>(u8[] self, i32 *offset) -> T {
-    return self.slice(*(offset || &0), *(offset || &0) += #size(T)).slice_to<T>();
+    return self.slice(*(offset || &0), *(offset || &0) += #size(T)).cast<T>();
 }
 
 fn Array::to_repr<T, U>(U[] self) -> T[] {
