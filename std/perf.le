@@ -1,0 +1,32 @@
+use std/time;
+namespace perf;
+global pub;
+
+fn perf::now() {
+    res := TimeSpec {};
+    clock_gettime(Clock::Monotonic, &res);
+    return res;
+}
+
+fn perf::__internal_this_with<Arg, R>(fn(Arg) -> R f, Arg arg, ElleMeta meta) -> R {
+    attempts := 1e2;
+    start := perf::now();
+    
+    for i := 0; i < attempts - 1; i += 1 {
+        f(arg);
+    }
+
+    end := perf::now();
+    $printf("`{}' ran in {}qs ({} attempts)", 
+        meta.exprs[0],
+        end.diff(start).display_as(1e-2 / attempts), attempts);
+    return f(arg);
+}
+
+fn perf::this_with<Arg, R>(ElleMeta meta, fn(Arg) -> R f, Arg arg) -> R {
+    return perf::__internal_this_with(f, arg, meta);
+}
+
+fn perf::this<R>(ElleMeta meta, fn() -> R f) -> R {
+    return perf::__internal_this_with(fn: it(), f, meta);
+}

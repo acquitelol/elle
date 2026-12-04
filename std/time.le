@@ -2,6 +2,14 @@ global pub, external;
 
 let CLOCKS_PER_SEC: i64 = 1_000_000;
 
+enum Clock @cfg(target = "macos") {
+    Monotonic = 6
+}
+
+enum Clock @cfg(target = "linux") {
+    Monotonic = 6
+}
+
 struct time_info @nofmt {
     i32 seconds,  // Seconds [0, 60]
     i32 minutes,  // Minutes [0, 59]
@@ -12,6 +20,26 @@ struct time_info @nofmt {
     i32 weekdays, // Day of week [0,6] (Sunday =0)
     i32 yeardays, // Day of year [0,365].
     i32 dst       // Daylight Savings flag.
+}
+
+struct TimeSpec {
+	@unused i64 sec,
+	@unused i64 nsec,
+}
+
+!external fn TimeSpec::diff(TimeSpec self, TimeSpec other) {
+    return TimeSpec {
+        sec = self.sec - other.sec,
+        nsec = self.nsec - other.nsec
+    };
+}
+
+// TimeSpec::display(1e-9) for ns
+// TimeSpec::display(1e-6) for qs
+// TimeSpec::display(1e-3) for ms
+// TimeSpec::display(1)    for s
+!external fn TimeSpec::display_as(TimeSpec self, f32 scale) {
+    return "{}".format((self.sec + 1e-9 * self.nsec) / scale);
 }
 
 fn asctime(time_info *timeptr) -> string;
@@ -29,3 +57,5 @@ fn mktime(time_info *timeptr) -> i64;
 fn strftime(string str, i64 maxsize, string format, time_info *timeptr) -> i64;
 fn time(i64 *timer) -> i64;
 fn wcsftime(string str, i64 count, string format, time_info *timer) -> i64;
+fn timespec_get(TimeSpec *ts, i32 base) -> i32;
+fn clock_gettime(i32 clock_id, TimeSpec *ts);
