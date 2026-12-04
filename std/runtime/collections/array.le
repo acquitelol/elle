@@ -616,6 +616,10 @@ fn Array::slice<T>(T[] self, i64 start, i64 end) -> T[] {
     return temp;
 }
 
+fn Array::slice_from<T>(T[] self, u64 start) {
+    return self.slice(start, self.len());
+}
+
 /// Fills the array `T[] self`'s full capacity with `T element`
 fn Array::fill<T>(T[] self, T element) {
     self.size = self.capacity;
