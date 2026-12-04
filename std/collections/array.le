@@ -32,6 +32,20 @@ fn Array::from_string(string str) -> char[] {
     return array;
 }
 
+fn Array::string_slice(string str) -> char[] {
+    self := #alloc(Array<char>);
+    self.elements = str;
+    self.capacity = self.size = str.len();
+    return self;
+}
+
+fn Array::string_slice_by_components(string str, u64 size) -> char[] {
+    self := #alloc(Array<char>);
+    self.elements = str;
+    self.capacity = self.size = size;
+    return self;
+}
+
 fn Array::slice_to<T>(u8[] self) -> T {
     return *#cast(T *, self.elements);
 }
