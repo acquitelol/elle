@@ -29,7 +29,7 @@ install-runtime:
 	@# must be compiled without anything because this is the module creating it
 	@# its fine because those modules are actually just headers anyway
 	@# this is just so the headers dont overwrite the implementation in the stdlib
-	@PATH="$(BIN_PATH):$(PATH)" ellec $(STD_PATH)/runtime/index.le -o libelle.o -c --noalloc --nosm --nofmt --nostd
+	@PATH="$(BIN_PATH):$(PATH)" ellec $(STD_PATH)/runtime/index.le -o libelle.o -c --noalloc --nosm --nofmt --nostd -Wall
 	ar -rcs $(RUNTIME_PATH)/libelle.a libelle.o
 	rm -f libelle.o
 

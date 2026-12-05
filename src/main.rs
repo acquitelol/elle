@@ -53,6 +53,7 @@ pub enum Warning {
     VariadicNoMeta = 1 << 2,
     CStyleVoid = 1 << 3,
     AllocatorMethodsMissing = 1 << 4,
+    DuplicateDefinition = 1 << 5,
 }
 
 #[derive(PartialEq, Eq, Clone, Debug)]
@@ -72,6 +73,7 @@ impl Warning {
             | Self::VariadicNoMeta as u32
             | Self::CStyleVoid as u32
             | Self::AllocatorMethodsMissing as u32
+            | Self::DuplicateDefinition as u32
     }
 }
 

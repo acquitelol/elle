@@ -12,11 +12,14 @@ use string_interner::symbol::SymbolU32;
 
 use crate::compiler::qbe::r#type::Type;
 use crate::lexer::enums::{MutRc, Token};
+use crate::misc::constants::FORMAT_CONSTANT;
 use crate::parser::enums::{
     EnumSource, FunctionSource, GlobalSource, Literal, StructSource, UseSource,
 };
 use crate::parser::parser::{EnumPool, GlobalInit};
-use crate::{ARBITRARY_ALLOCATOR_MODULE, BACKUP_ALLOCATOR_MODULE, elle_error, get_STD_LIB_PATH};
+use crate::{
+    ARBITRARY_ALLOCATOR_MODULE, BACKUP_ALLOCATOR_MODULE, Warning, elle_error, get_STD_LIB_PATH,
+};
 use crate::{
     INTERNAL_GLOBAL_INIT_FORMAT, PRIMARY_ALLOCATOR_MODULE, SHORT_EXTENSION, STD_LIB_PATH, Warnings,
     elapsed_with_color,
@@ -420,7 +423,34 @@ pub fn lex_and_parse(
     struct_pool.replace_with(|_| new_struct_pool);
     enum_pool.replace_with(|_| new_enum_pool);
     init_methods.replace_with(|_| new_init_methods);
-    tree.extend(others);
+
+    for primitive in others {
+        match &primitive {
+            Primitive::Function(FunctionSource { name, location, .. }) => {
+                for other in tree.iter_mut() {
+                    if let Primitive::Function(FunctionSource {
+                        name: other_name,
+                        location: other_location,
+                        ..
+                    }) = other
+                        && other_name == name
+                    {
+                        if warnings.has_warning(Warning::DuplicateDefinition) {
+                            location.borrow().warning(format!(
+                                "Function named {GREEN}\"{name}\"{RESET} already exists.\n\n{GREEN}Already defined in:{RESET}\n  {}",
+                                other_location.borrow().display(true),
+                                GREEN = get_GREEN!(),
+                                RESET = get_RESET!(),
+                            ));
+                        }
+                    }
+                }
+
+                tree.push(primitive.clone());
+            }
+            _ => tree.push(primitive),
+        }
+    }
 
     // Add global constants
     // - nil => 0 (nullptr)
