@@ -3,11 +3,57 @@ global pub, external;
 fn bool::parse(string str) -> bool;
 fn i32::parse(string str) -> i32;
 fn i64::parse(string str) -> i64;
+fn u32::parse(string str) -> u32;
+fn u64::parse(string str) -> u64;
 fn f32::parse(string str) -> f32;
 fn f64::parse(string str) -> f64;
 
 fn bool::try_parse(string str, bool *res) -> bool;
 fn i32::try_parse(string str, i32 *res) -> bool;
 fn i64::try_parse(string str, i64 *res) -> bool;
+fn u32::try_parse(string str, u32 *res) -> bool;
+fn u64::try_parse(string str, u64 *res) -> bool;
 fn f32::try_parse(string str, f32 *res) -> bool;
 fn f64::try_parse(string str, f64 *res) -> bool;
+
+!external fn bool::maybe_parse(string str) -> Option<bool> {
+    out: bool;
+    ok := bool::try_parse(str, &out);
+    return ok ? Some(out) : None();
+}
+
+!external fn i32::maybe_parse(string str) -> Option<i32> {
+    out: i32;
+    ok := i32::try_parse(str, &out);
+    return ok ? Some(out) : None();
+}
+
+!external fn i64::maybe_parse(string str) -> Option<i64> {
+    out: i64;
+    ok := i64::try_parse(str, &out);
+    return ok ? Some(out) : None();
+}
+
+!external fn u32::maybe_parse(string str) -> Option<u32> {
+    out: u32;
+    ok := u32::try_parse(str, &out);
+    return ok ? Some(out) : None();
+}
+
+!external fn u64::maybe_parse(string str) -> Option<u64> {
+    out: u64;
+    ok := u64::try_parse(str, &out);
+    return ok ? Some(out) : None();
+}
+
+!external fn f32::maybe_parse(string str) -> Option<f32> {
+    out: f32;
+    ok := f32::try_parse(str, &out);
+    return ok ? Some(out) : None();
+}
+
+!external fn f64::maybe_parse(string str) -> Option<f64> {
+    out: f64;
+    ok := f64::try_parse(str, &out);
+    return ok ? Some(out) : None();
+}
