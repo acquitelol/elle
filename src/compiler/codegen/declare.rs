@@ -252,7 +252,7 @@ impl Codegen<'_> for Declare {
 
                 if self.name.tagged {
                     elle_error!(format!(
-                        "hover\n{}\n{}\nlet {plain_name}: {}",
+                        "hover\n{}\n{}\n{plain_name}: {};",
                         self.name.location.borrow().display_plain(false),
                         self.name.location.borrow().display_plain(true),
                         res.0.display()

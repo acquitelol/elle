@@ -346,6 +346,9 @@ impl<'a> Statement<'a> {
 
     fn parse_tuple_declare(&mut self) -> AstNode {
         let location = self.current_token().location;
+        self.expect_tokens(&[TokenKind::LeftParenthesis]);
+        self.advance();
+        
         self.expect_identifier();
         let first = self.current_token();
         self.advance();
@@ -368,6 +371,9 @@ impl<'a> Statement<'a> {
         } else {
             None
         };
+
+        self.expect_tokens(&[TokenKind::RightParenthesis]);
+        self.advance();
 
         let ty = if self.current_token().kind == TokenKind::Colon {
             self.advance();
@@ -1676,6 +1682,7 @@ impl<'a> Statement<'a> {
         }
 
         let mut tokens = vec![];
+        let mut tuple_values = vec![];
 
         loop {
             if nesting == 0 && self.current_token().kind == TokenKind::RightParenthesis {
@@ -1691,6 +1698,18 @@ impl<'a> Statement<'a> {
 
                 nesting += 1;
             }
+            
+            if nesting == 1 && self.current_token().kind == TokenKind::Comma {
+                if tuple_values.len() >= 2 {
+                    location
+                        .borrow()
+                        .error("Tuples can only have up to 3 elements currently.");
+                }
+
+                tuple_values.push(tokens.clone());
+                tokens.clear();
+                self.advance();
+            }
 
             tokens.push(self.current_token());
             self.advance();
@@ -1702,23 +1721,65 @@ impl<'a> Statement<'a> {
                     break;
                 }
             }
-
+            
             if self.is_eof() {
                 break;
             }
         }
 
-        let mut expression = Statement::new(
-            tokens,
-            0,
-            self.body,
-            &Shared {
-                addr_only: false,
-                ..*self.shared
-            },
-        )
-        .parse()
-        .0;
+        if self.next_token().is_some_and(|next| next.kind == TokenKind::Colon) && self.next_token_seek(2).is_some_and(|next| next.kind == TokenKind::Equal) 
+        {
+            self.position = position;
+            return self.parse_tuple_declare();
+        }
+
+        let mut expression = // we have a tuple/triple
+            if !tuple_values.is_empty() {
+                tuple_values.push(tokens);
+    
+                let parsed = tuple_values.into_iter().map(|tokens| 
+                    (location.clone(), Statement::new(
+                        tokens,
+                        0,
+                        self.body,
+                        &Shared {
+                            addr_only: false,
+                            ..*self.shared
+                        },
+                    )
+                    .parse()
+                    .0)).collect::<Vec<_>>();
+    
+                let name = if parsed.len() == 2 { "Tuple" } else { "Triple" };
+    
+                AstNode::FunctionCall(FunctionCall { 
+                    namespace_token: Token::from_ident(name), 
+                    name_token: Token::from_ident("new"), 
+                    name: format!("{name}.new"), 
+                    generics: vec![], 
+                    parameters: parsed, 
+                    type_method: false, 
+                    ignore_no_def: false, 
+                    location: location.clone()
+                })
+            } else if self.current_token().kind == TokenKind::Colon 
+                && self.next_token().is_some_and(|next| next.kind == TokenKind::Equal) 
+            {
+                self.position = position;
+                self.parse_tuple_declare()
+            } else { 
+                Statement::new(
+                    tokens,
+                    0,
+                    self.body,
+                    &Shared {
+                        addr_only: false,
+                        ..*self.shared
+                    },
+                )
+                .parse()
+                .0 
+            };
 
         self.expect_tokens(&[TokenKind::RightParenthesis]);
         set_end!(location, self);

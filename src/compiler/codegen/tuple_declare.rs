@@ -45,45 +45,56 @@ impl Codegen<'_> for TupleDeclare {
 
         macro_rules! compile_part {
             ($part:expr, $name:literal) => {{
-                AstNode::Declare(Declare {
-                    name: $part,
-                    r#type: self.ty.clone(),
-                    value: Some(Box::new(AstNode::FieldAccess(FieldAccess {
-                        left: Box::new(AstNode::Literal(Literal {
-                            kind: TokenKind::Identifier,
-                            value: ValueKind::String(tuple_name.clone()),
+                let res =
+                    AstNode::Declare(Declare {
+                        name: $part,
+                        r#type: self.ty.clone(),
+                        value: Some(Box::new(AstNode::FieldAccess(FieldAccess {
+                            left: Box::new(AstNode::Literal(Literal {
+                                kind: TokenKind::Identifier,
+                                value: ValueKind::String(tuple_name.clone()),
+                                location: self.location.clone(),
+                                tagged: false,
+                            })),
+                            right: Box::new(AstNode::Literal(Literal {
+                                kind: TokenKind::Identifier,
+                                value: ValueKind::String($name.into()),
+                                location: self.location.clone(),
+                                tagged: false,
+                            })),
+                            value: None,
+                            addr_only: false,
                             location: self.location.clone(),
-                            tagged: false,
-                        })),
-                        right: Box::new(AstNode::Literal(Literal {
-                            kind: TokenKind::Identifier,
-                            value: ValueKind::String($name.into()),
-                            location: self.location.clone(),
-                            tagged: false,
-                        })),
-                        value: None,
-                        addr_only: false,
+                        }))),
                         location: self.location.clone(),
-                    }))),
-                    location: self.location.clone(),
-                    value_location: self.value_location.clone(),
-                })
-            }
-            .compile(compiler, ctx)
-            .unwrap_or_else(|| {
-                elle_error!(
-                    self.value_location
-                        .borrow()
-                        .error("Unexpected error when compiling the left side of a tuple unwrap")
-                )
-            })};
+                        value_location: self.value_location.clone(),
+                    })
+                    .compile(compiler, ctx)
+                    .unwrap_or_else(|| {
+                        elle_error!(self.value_location.borrow().error(
+                            "Unexpected error when compiling the left side of a tuple unwrap"
+                        ))
+                    });
+
+                if $part.clone().tagged {
+                    elle_error!(format!(
+                        "hover\n{}\n{}\n{}: {};",
+                        $part.clone().location.borrow().display_plain(false),
+                        $part.clone().location.borrow().display_plain(true),
+                        $name,
+                        res.0.display()
+                    ));
+                }
+
+                res
+            }};
         }
 
-        let x_gen = compile_part!(self.first, "x");
-        compile_part!(self.second, "y");
+        let x_gen = compile_part!(self.first.clone(), "x");
+        compile_part!(self.second.clone(), "y");
 
         if let Some(third) = self.third {
-            compile_part!(third, "z");
+            compile_part!(third.clone(), "z");
         }
 
         Some(x_gen)

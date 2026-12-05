@@ -12,4 +12,4 @@ languages = ["Elle"]
 
 [grammars.elle]
 repository = "https://github.com/acquitelol/tree-sitter-elle/"
-rev = "7637e7b7682a2f6d865982bbea945b705e91a3dd"
+rev = "b6e31d14dcbd16a88932530e92a617533da2d1dc"

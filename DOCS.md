@@ -914,18 +914,18 @@ Tuples and triples are distinct data structures in Elle. Tuples have 2 items ins
 
 Tuples have special sugar for their types, just like arrays. `(T, U)` is equivalent to `Tuple<T, U>`. Triples have no sugar, simply `Triple<T, U, V>`.
 
-To define a tuple, use `$(x, y)` or `Tuple::new(x, y)`.
+To define a tuple, use `(x, y)` or `Tuple::new(x, y)`.
 
-To define a triple, use `$$(x, y, z)` or `Triple::new(x, y, z)`.
+To define a triple, use `(x, y, z)` or `Triple::new(x, y, z)`.
 
 You can put tuples inside of arrays:
 
 ```rs
-foo := [$(1, "a"), $(2, "b")];
+foo := [(1, "a"), (2, "b")];
 
 // ... or if you prefer explicit typing ...
 
-foo: (i32, string)[] = [$(1, "a"), $(2, "b")];
+foo: (i32, string)[] = [(1, "a"), (2, "b")];
 
 // if you don't wanna put values inside but wanna use the `:=` you can do this
 
@@ -933,6 +933,8 @@ foo := [](i32, string);
 
 // ... nothing new here
 ```
+
+Note: arbitrary length tuples do not exist. If you require this, use nested tuples or a struct.
 
 #
 
@@ -953,13 +955,13 @@ Elle allows you to destructure various things (up to 3 elements):
 The syntax is as follows:
 
 ```rs
-x, y := <tuple_expr>;
-x, y: T = <tuple_expr>;
+(x, y) := <tuple_expr>;
+(x, y): T = <tuple_expr>;
 ```
 
 ```rs
-x, y, z := <triple_expr>;
-x, y, z: T = <triple_expr>;
+(x, y, z) := <triple_expr>;
+(x, y, z): T = <triple_expr>;
 ```
 
 This is simply sugar for accessing the `x`, `y` (and optionally `z`) fields on the `<???_expr>`.
@@ -967,13 +969,13 @@ This is simply sugar for accessing the `x`, `y` (and optionally `z`) fields on t
 This example:
 
 ```rs
-x, y := $(1, "a");
+(x, y) := (1, "a");
 ```
 
 is desugared to:
 
 ```rs
-__internal_tuple.2314 := $(1, "a").__tuple__();
+__internal_tuple.2314 := $1, "a").__tuple__();
 x := __internal_tuple.2314.x;
 y := __internal_tuple.2314.y;
 ```
@@ -981,28 +983,30 @@ y := __internal_tuple.2314.y;
 A tuple destructure is an **expression**. It evaluates to the left hand side of the tuple/triple:
 
 ```rs
-foo := (x, y := $(1, "a")); // foo == 1
+foo := ((x, y) := (1, "a")); // foo == 1
 ```
 
 This is useful because it allows us to place optionals into control flow structures, like conditionals and loops:
 
 ```rs
-if is_some, val := Option::Some(39) {
+if (is_some, val) := Option::Some(39) {
     $dbg(val);
 }
 
-if is_some, val := Option::None<i32>() {
+if (is_some, val) := Option::None<i32>() {
     $dbg(val);
 }
 
-if is_ok, val := Result::Ok<i32, string>(42) {
+if (is_ok, val) := Result::Ok<i32, string>(42) {
     $dbg(val);
 }
 
-if is_ok, val := Result::Err<i32, string>("oop") {
+if (is_ok, val) := Result::Err<i32, string>("oop") {
     $dbg(val);
 }
 ```
+
+Very often, the pattern `if (_, foo) := bar() { // use foo here }` is used.
 
 `Option<T>` and `Result<T, E>`'s `x` field (the LHS of a tuple destructure) is `is_ok` or `is_some` depending on the structure, which allows us to do the above.
 
@@ -1010,14 +1014,14 @@ Here are a few more examples of why this is useful:
 
 ```rs
 // Runs until `next_token` returns None
-while _, current := lexer.next_token() {
+while (_, current) := lexer.next_token() {
     tokens.push(current);
 }
 ```
 
 ```rs
 // Will not run if the `find` returns None
-if _, tmp_func := self.module.functions.find_with(
+if (_, tmp_func) := self.module.functions.find_with(
     fn(x, name) x.name == name,
     funcall.name.encoded
 ) {
@@ -1030,8 +1034,8 @@ You can also destructure `Vector2`s and `Vector3`s as well as `Tuple`s and `Trip
 ```rs
 x, y := Vector2::new(1, 30);
 x, y, z := Vector3::new(3, 10, 39);
-x, y := $("a", 1);
-x, y, z := $$(1, 2, 3.0);
+x, y := ("a", 1);
+x, y, z := (1, 2, 3.0);
 ```
 
 This is especially useful for traversal algorithms like BFS:
@@ -1039,7 +1043,7 @@ This is especially useful for traversal algorithms like BFS:
 ```rs
 fn Node::print_on_lines(Node *self) {
     levels := []i32[];
-    queue := [$(self, 0)];
+    queue := [(self, 0)];
 
     while !queue.is_empty() {
         node, level := queue.remove(0).unwrap();
@@ -1059,11 +1063,11 @@ struct Foo {
 }
 
 fn Foo::__tuple__(Foo self) {
-    return $(self.a, self.b);
+    return (self.a, self.b);
 }
 
 fn Foo::__triple__(Foo self) {
-    return $$(self.a, self.b, self.c);
+    return (self.a, self.b, self.c);
 }
 ```
 
@@ -2291,8 +2295,6 @@ For more information on stdlib alises, directives and attributes, please read be
 - Examples of this include:
   - `io::dbg(...)` -> `$dbg(...)`
   - `io::panic(...)` -> `$panic(...)`
-  - `Tuple::new(...)` -> `$(...)`
-  - `Triple::new(...)` -> `$$(...)`
   - `HashMap::with_entries(...)` -> `$map(...)`
 - Note that this is created as an **alias** of the original function. This means you can call `io::dbg` instead of `$dbg`, for example.
 
