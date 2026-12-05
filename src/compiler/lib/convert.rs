@@ -51,9 +51,7 @@ pub fn convert_to_type(
         }
 
         elle_error!(
-            caller_info
-                .clone()
-                .unwrap_or(left_location.clone())
+            left_location
                 .borrow()
                 .with_extra_info(format!("This has the type '{}'", first.display()))
                 .error(format!(
@@ -63,7 +61,11 @@ pub fn convert_to_type(
                     if caller_info.is_some() {
                         format!(
                             "\n\n{GREEN}Caller context:\n  {RESET}Occurred at {}",
-                            left_location.borrow().display(false),
+                            caller_info
+                                .clone()
+                                .unwrap_or(right_location.clone())
+                                .borrow()
+                                .display(false),
                             GREEN = get_GREEN!(),
                             RESET = get_RESET!(),
                         )
@@ -77,9 +79,7 @@ pub fn convert_to_type(
     macro_rules! implicit_conversion_error {
         () => {
             elle_error!(
-                caller_info
-                    .clone()
-                    .unwrap_or(right_location.clone())
+                right_location.clone()
                     .borrow()
                 .with_extra_info(format!(
                     "This has the type '{}'",
@@ -91,7 +91,9 @@ pub fn convert_to_type(
                     if caller_info.is_some() {
                         format!(
                             "\n\n{GREEN}Caller context:\n  {RESET}Occurred at {}",
-                            left_location.borrow().display(false),
+                            caller_info
+                                .clone()
+                                .unwrap_or(left_location.clone()).borrow().display(false),
                             GREEN = get_GREEN!(),
                             RESET = get_RESET!(),
                         )
