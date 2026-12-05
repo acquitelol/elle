@@ -34,7 +34,7 @@ fn Iterator::cartesian_product_internal<T, U, AnyEnded>(
             
             env.i = 0;
             self_value := next_self!;
-            other_value := env.other[0];
+            other_value := env.other.get_unchecked(0);
             env.i = 1;
             return Some($(self_value, other_value));
         },

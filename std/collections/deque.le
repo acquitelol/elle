@@ -19,7 +19,7 @@ fn Deque::__fmt__<T>(Deque<T> self, u64 nesting) {
 
     for i in 0..self.size {
         idx := (self.front + i) % self.data.len();
-        res.extend(self.data[idx].__fmt__(nesting));
+        res.extend(self.data.get_unchecked(idx).__fmt__(nesting));
 
         if i != self.size - 1 {
             res.extend(", ");
@@ -42,7 +42,7 @@ fn Deque::is_empty<T>(Deque<T> self) {
     new_data := Array::with_capacity<T>(new_capacity).as_full();
 
     for i in 0..self.size {
-        new_data[i] = self.data[(self.front + i) % self.data.len()];
+        new_data.elements[i] = self.data.elements[(self.front + i) % self.data.len()];
     }
 
     self.data = new_data;
@@ -56,7 +56,7 @@ fn Deque::push_front<T>(Deque<T> *self, T value) {
     }
 
     self.front = (self.front - 1 + self.data.len()) % self.data.len();
-    self.data[self.front] = value;
+    self.data.elements[self.front] = value;
     self.size += 1;
 }
 
@@ -65,7 +65,7 @@ fn Deque::push_back<T>(Deque<T> *self, T value) {
         self.resize((self.data.len() || 1) * 2);
     }
 
-    self.data[self.back] = value;
+    self.data.elements[self.back] = value;
     self.back = (self.back + 1) % self.data.len();
     self.size += 1;
 }
@@ -75,7 +75,7 @@ fn Deque::pop_front<T>(Deque<T> *self) -> Option<T> {
         return None();
     }
 
-    value := self.data[self.front];
+    value := self.data.get_unchecked(self.front);
     self.front = (self.front + 1) % self.data.len();
     self.size -= 1;
     return Some(value);
@@ -87,7 +87,7 @@ fn Deque::pop_back<T>(Deque<T> *self) -> Option<T> {
     }
 
     self.back = (self.back - 1 + self.data.len()) % self.data.len();
-    value := self.data[self.back];
+    value := self.data.get_unchecked(self.back);
     self.size -= 1;
     return Some(value);
 }

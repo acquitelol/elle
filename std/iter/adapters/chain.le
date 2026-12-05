@@ -16,10 +16,7 @@ fn Iterator::chain_internal<T, AnyEnded>(
         env = Box::new(env).to_ptr(),
         next = fn(Chain<T, AnyEnded> *env) {
             val := env.a.next();
-
-            if val.is_some() {
-                return val;
-            }
+            if val.is_some() { return val; }
 
             return env.b.next();
         },
@@ -27,10 +24,7 @@ fn Iterator::chain_internal<T, AnyEnded>(
             a := *#cast(Iterator<T, DoubleEnded> *, &env.a);
             b := *#cast(Iterator<T, DoubleEnded> *, &env.b);
             val := b.next_back();
-
-            if val.is_some() {
-                return val;
-            }
+            if val.is_some() { return val; }
 
             return a.next_back();
         } : nil

@@ -143,11 +143,11 @@ fn Array::__equals__<T, U>(T[] self, U[] other) -> bool {
 }
 
 fn Array::__tuple__<T>(T[] self) {
-    return $(self[0], self[1]);
+    return $(self.elements[0], self.elements[1]);
 }
 
 fn Array::__triple__<T>(T[] self) {
-    return $$(self[0], self[1], self[2]);
+    return $$(self.elements[0], self.elements[1], self.elements[2]);
 }
 
 fn Array::is_empty<T>(T[] self) -> bool {
@@ -223,21 +223,21 @@ fn Array::sort<T>(T[] self) {
         return;
     }
 
-    pivot: T = array[high];
+    pivot: T = array.elements[high];
     i: i64 = low;
 
     for j: i64 = low; j < high; j += 1 {
-        if cmp(array[j], pivot) < 0 {
-            temp := array[i];
-            array[i] = array[j];
-            array[j] = temp;
+        if cmp(array.elements[j], pivot) < 0 {
+            temp := array.elements[i];
+            array.elements[i] = array.elements[j];
+            array.elements[j] = temp;
             i += 1;
         }
     }
 
-    temp: T = array[i];
-    array[i] = array[high];
-    array[high] = temp;
+    temp: T = array.elements[i];
+    array.elements[i] = array.elements[high];
+    array.elements[high] = temp;
 
     __internal_qsort(array, low, i - 1, cmp);
     __internal_qsort(array, i + 1, high, cmp);
@@ -265,7 +265,7 @@ fn Array::cartesian_product<T>(T[] self, i32 n) {
     }
 
     for i: u64 = 0; i < self.len(); i += 1 {
-        current.push(self[i]);
+        current.push(self.elements[i]);
         __internal_cartesian_product_generate(self, current, n, results);
         current.pop();
     }
@@ -296,7 +296,7 @@ fn Array::combinations<T>(T[] self, i64 k) {
     if start + need > self.len() { return; }
 
     for i: u64 = start; i < self.len(); i += 1 {
-        current.push(self[i]);
+        current.push(self.elements[i]);
         __internal_combinations_generate(self, i + 1, current, k, results);
         current.pop();
     }
@@ -318,14 +318,14 @@ fn Array::permutations<T>(T[] self) {
     }
 
     for i: u64 = 0; i < left.len(); i += 1 {
-        item: T = left[i];
+        item: T = left.elements[i];
         work.push(item);
 
         next_left: T[] = [];
         next_left.resize(left.len() - 1);
         for j: u64 = 0; j < left.len(); j += 1 {
             if j != i {
-                next_left.push(left[j]);
+                next_left.push(left.elements[j]);
             }
         }
 
@@ -338,7 +338,7 @@ fn Array::clone<T>(T[] self) -> T[] {
     clone: T[] = Array::with_capacity(self.len());
 
     for i: u64 = 0; i < self.len(); i += 1 {
-        clone.push(self[i]);
+        clone.push(self.elements[i]);
     }
 
     return clone;
@@ -354,7 +354,7 @@ fn Array::join<T>(T[] self, string separator) {
     res := "";
 
     for i: u64 = 0; i < self.len(); i += 1 {
-        res.extend("{}".format(self[i]));
+        res.extend("{}".format(self.elements[i]));
 
         if i < self.len() - 1 {
             res.extend(separator);
@@ -368,7 +368,7 @@ external fn Array::join<T>(T[] self, string separator) @alias(Array::implode) ->
 
 fn Array::contains<T>(T[] self, T element) {
     for i: u64 = 0; i < self.len(); i += 1 {
-        if self[i] == element {
+        if self.elements[i] == element {
             return true;
         }
     }
@@ -379,7 +379,7 @@ fn Array::contains<T>(T[] self, T element) {
 // Take all the elements of another Array<T> and push them into this Array<T>
 fn Array::extend<T>(T[] self, T[] other) {
     for i: u64 = 0; i < other.len(); i += 1 {
-        self.push(other[i]);
+        self.push(other.elements[i]);
     }
 }
 
@@ -388,10 +388,10 @@ fn Array::remove<T>(T[] self, u64 index) -> Option<T> {
         return Option::None();
     }
 
-    removedElement := self[index];
+    removedElement := self.elements[index];
 
     for i := index; i < self.size - 1; i += 1 {
-        self[i] = self[i + 1];
+        self.elements[i] = self.elements[i + 1];
     }
 
     self.size -= 1;
@@ -427,7 +427,7 @@ fn Array::map_with<T, U, V>(T[] self, fn(T, V, u64, T[]) -> U mapping, V arg) ->
     new_self := Array::with_capacity<U>(self.len());
 
     for i: u64 = 0; i < self.len(); i += 1 {
-        new_self.push(mapping(self[i], arg, i, self));
+        new_self.push(mapping(self.elements[i], arg, i, self));
     }
 
     return new_self;
@@ -437,7 +437,7 @@ fn Array::map<T, U>(T[] self, fn(T, u64, T[]) -> U mapping) -> U[] {
     new_self := Array::with_capacity<U>(self.len());
 
     for i: u64 = 0; i < self.len(); i += 1 {
-        new_self.push(mapping(self[i], i, self));
+        new_self.push(mapping(self.elements[i], i, self));
     }
 
     return new_self;
@@ -447,8 +447,8 @@ fn Array::filter_with<T, U>(T[] self, fn(T, U, u64, T[]) -> bool mapping, U arg)
     new_self := Array::with_capacity<T>(self.len());
 
     for i: u64 = 0; i < self.len(); i += 1 {
-        if mapping(self[i], arg, i, self) {
-            new_self.push(self[i]);
+        if mapping(self.elements[i], arg, i, self) {
+            new_self.push(self.elements[i]);
         }
     }
 
@@ -461,7 +461,7 @@ fn Array::filter<T>(T[] self, fn(T, u64, T[]) -> bool mapping) -> T[] {
 
 fn Array::every<T>(T[] self, fn(T, u64, T[]) -> bool cb) {
     for i: u64 = 0; i < self.len(); i += 1 {
-        if !cb(self[i], i, self) {
+        if !cb(self.elements[i], i, self) {
             return false;
         }
     }
@@ -471,7 +471,7 @@ fn Array::every<T>(T[] self, fn(T, u64, T[]) -> bool cb) {
 
 fn Array::any<T>(T[] self, fn(T, u64, T[]) -> bool cb) {
     for i: u64 = 0; i < self.len(); i += 1 {
-        if cb(self[i], i, self) {
+        if cb(self.elements[i], i, self) {
             return true;
         }
     }
@@ -481,8 +481,8 @@ fn Array::any<T>(T[] self, fn(T, u64, T[]) -> bool cb) {
 
 fn Array::find_with<T, U>(T[] self, fn(T, U, u64, T[]) -> bool cb, U arg) -> Option<T> {
     for i: u64 = 0; i < self.len(); i += 1 {
-        if cb(self[i], arg, i, self) {
-            return Option::Some(self[i]);
+        if cb(self.elements[i], arg, i, self) {
+            return Option::Some(self.elements[i]);
         }
     }
 
@@ -491,8 +491,8 @@ fn Array::find_with<T, U>(T[] self, fn(T, U, u64, T[]) -> bool cb, U arg) -> Opt
 
 fn Array::find<T>(T[] self, fn(T, u64, T[]) -> bool cb) -> Option<T> {
     for i: u64 = 0; i < self.len(); i += 1 {
-        if cb(self[i], i, self) {
-            return Option::Some(self[i]);
+        if cb(self.elements[i], i, self) {
+            return Option::Some(self.elements[i]);
         }
     }
 
@@ -501,7 +501,7 @@ fn Array::find<T>(T[] self, fn(T, u64, T[]) -> bool cb) -> Option<T> {
 
 fn Array::includes<T>(T[] self, T element) {
     for i: u64 = 0; i < self.len(); i += 1 {
-        if self[i] == element {
+        if self.elements[i] == element {
             return true;
         }
     }
@@ -511,7 +511,7 @@ fn Array::includes<T>(T[] self, T element) {
 
 fn Array::index<T>(T[] self, T element) -> Option<u64> {
     for i: u64 = 0; i < self.len(); i += 1 {
-        if self[i] == element {
+        if self.elements[i] == element {
             return Option::Some(i);
         }
     }
@@ -538,7 +538,7 @@ fn Array::first<T>(T[] self) -> Option<T> {
         return Option::None();
     }
 
-    return Option::Some(self[0]);
+    return Option::Some(self.elements[0]);
 }
 
 fn Array::last<T>(T[] self) -> Option<T> {
@@ -546,7 +546,7 @@ fn Array::last<T>(T[] self) -> Option<T> {
         return Option::None();
     }
 
-    return Option::Some(self[self.len() - 1]);
+    return Option::Some(self.elements[self.len() - 1]);
 }
 
 fn Array::max<T>(T[] self) -> Option<T> {
@@ -554,11 +554,11 @@ fn Array::max<T>(T[] self) -> Option<T> {
         return Option::None();
     }
 
-    max := self[0];
+    max := self.elements[0];
 
     for i: u64 = 1; i < self.len(); i += 1 {
-        if self[i] > max {
-            max = self[i];
+        if self.elements[i] > max {
+            max = self.elements[i];
         }
     }
 
@@ -570,11 +570,11 @@ fn Array::min<T>(T[] self) -> Option<T> {
         return Option::None();
     }
 
-    min := self[0];
+    min := self.elements[0];
 
     for i: u64 = 1; i < self.len(); i += 1 {
-        if self[i] < min {
-            min = self[i];
+        if self.elements[i] < min {
+            min = self.elements[i];
         }
     }
 
@@ -610,7 +610,7 @@ fn Array::slice<T>(T[] self, i64 start, i64 end) -> T[] {
     temp := Array::with_capacity<T>(length);
 
     for i := start; i < end; i += 1 {
-        temp.push(self[i]);
+        temp.push(self.elements[i]);
     }
 
     return temp;
@@ -625,7 +625,7 @@ fn Array::fill<T>(T[] self, T element) {
     self.size = self.capacity;
 
     for i: u64 = 0; i < self.capacity; i += 1 {
-        self[i] = element;
+        self.elements[i] = element;
     }
 
     return self;

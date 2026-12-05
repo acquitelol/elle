@@ -49,7 +49,9 @@ fn MinHeap::pop<T>(MinHeap<T> self) -> Option<T> {
         right := left + 1;
         smallest := left;
 
-        if right < len && cmp(self.inner[right], self.inner[left]) < 0 {
+        if right < len 
+            && cmp(self.inner.get_unchecked(right), self.inner.get_unchecked(left)) < 0 
+        {
             smallest = right;
         }
 
@@ -59,11 +61,11 @@ fn MinHeap::pop<T>(MinHeap<T> self) -> Option<T> {
             break;
         }
         
-        self.inner[i] = child;
+        self.inner.elements[i] = child;
         i = smallest;
     }
 
-    self.inner[i] = last;
+    self.inner.elements[i] = last;
     return Some(result);
 }
 
@@ -76,13 +78,13 @@ fn MinHeap::push<T>(MinHeap<T> self, T value) {
     while i > 0 {
         parent := (i - 1) / 2;
 
-        if cmp(self.inner[parent], value) <= 0 {
+        if cmp(self.inner.get_unchecked(parent), value) <= 0 {
             break;
         }
 
-        self.inner[i] = self.inner[parent];
+        self.inner.elements[i] = self.inner.get_unchecked(parent);
         i = parent;
     }
     
-    self.inner[i] = value;
+    self.inner.elements[i] = value;
 }
