@@ -1,7 +1,6 @@
-use std/core;
 global pub;
 
-struct Tuple<T, U> {
+struct Tuple<T, U> @nofmt {
     T x,
     U y
 }

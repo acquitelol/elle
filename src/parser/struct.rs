@@ -122,7 +122,7 @@ impl<'a> Struct<'a> {
             self.parser.advance();
         }
 
-        let mut should_add_fmt_builtin = true;
+        let mut should_add_fmt_builtin = generics.is_empty();
         let mut should_compile = true;
 
         if self.parser.match_token(TokenKind::Attribute, false) {
