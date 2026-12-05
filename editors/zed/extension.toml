@@ -1,6 +1,6 @@
 id = "elle"
 name = "Elle"
-version = "0.4.0"
+version = "0.4.1"
 schema_version = 1
 authors = ["Rosie <acquitefx@gmail.com>", "tnixc <tnixxc@gmail.com>"]
 description = "Elle support."
@@ -12,4 +12,4 @@ languages = ["Elle"]
 
 [grammars.elle]
 repository = "https://github.com/acquitelol/tree-sitter-elle/"
-rev = "c482a857e8d1910f2c0b7958c61c6c16abb3a12e"
+rev = "7637e7b7682a2f6d865982bbea945b705e91a3dd"
