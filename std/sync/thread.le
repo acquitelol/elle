@@ -9,9 +9,9 @@ fn Thread::spawn_with<T, Arg>(fn(Arg) -> T func, Arg arg) -> Thread<T> {
     thread := nil;
     
     pthread_create(&thread, nil, fn: {
-        f, arg := #cast((fn(Arg) -> T, Arg) *, it);
+        (f, arg) := #cast((fn(Arg) -> T, Arg) *, it);
         return Box::new(f(arg)).to_ptr();
-    }, Box::new($(func, arg)).to_ptr());
+    }, Box::new((func, arg)).to_ptr());
     
     return Thread { thread };
 }

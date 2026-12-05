@@ -35,7 +35,7 @@ fn Perf::__internal_this_with<Arg, R>(Perf self, fn(Arg) -> R f, Arg arg) -> (f6
     average := (end.diff(start) / self.attempts) * 1e-3;
     
     $printf("{} ran in {}us ({} attempts)", self.label, average, self.attempts);
-    return $(average, last);
+    return (average, last);
 }
 
 fn Perf::measure_with<Arg, R>(Perf self, fn(Arg) -> R f, Arg arg) -> (f64, R) {

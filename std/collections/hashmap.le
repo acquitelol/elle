@@ -111,7 +111,7 @@ fn HashMap::with_entries<T, U, N>((T, U)[N] elements) -> HashMap<T, U> * {
     self := HashMap::with_capacity<T, U>(elements.len());
 
     for i: u64 = 0; i < elements.len(); i += 1 {
-        key, value := elements.get_unchecked(i);
+        (key, value) := elements.get_unchecked(i);
         self.elements[key] = value;
     }
 
@@ -344,7 +344,7 @@ fn HashMap::__iter__<T, U>(HashMap<T, U> *self) -> Iterator<(T, U), SingleEnded>
                     key := env.base.table.elements[env.i].key;
                     value := env.base.table.elements[env.i].value;
                     env.i += 1;
-                    return Some($(key, value));
+                    return Some((key, value));
                 }
                 env.i += 1;
             }

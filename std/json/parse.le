@@ -63,7 +63,7 @@ fn Array::parse_json_at(char[] self, i32 *i) -> Option<JsonValue> {
             skip_whitespace(self, i);
             if *i < self.len() && self[*i] == ']' { *i += 1; break; }
 
-            if _, value := self.parse_json_at(i) {
+            if (_, value) := self.parse_json_at(i) {
                 values.push(value);
             } else {
                 return None();
@@ -98,7 +98,7 @@ fn Array::parse_json_at(char[] self, i32 *i) -> Option<JsonValue> {
             *i += 1;
             skip_whitespace(self, i);
 
-            if _, value := self.parse_json_at(i) {
+            if (_, value) := self.parse_json_at(i) {
                 entries[key] = value;
             } else {
                 return None();

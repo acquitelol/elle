@@ -11,7 +11,7 @@ fn __arr__::is_empty<T, N>(T[N] self) {
 }
 
 fn __arr__::__equals__<T, N>(T[N] self, T[N] other) {
-    for i in 0..self.len() {
+    for i := 0; i < self.len(); i += 1 {
         if self[i] != other[i] {
             return false;
         }
@@ -44,8 +44,8 @@ external fn __arr__::__iter__<T, N>(T[N] self) @alias(__arr__::iter) -> Iterator
 fn __arr__::transpose<T, A, B>(T[A][B] xs) -> T[B][A] {
     res: T[B][A];
 
-    for i in 0..xs.len() {
-        for j in 0..xs[0].len() {
+    for i := 0; i < xs.len(); i += 1 {
+        for j := 0; j < xs[0].len(); j += 1 {
             res[j][i] = xs[i][j];
         }
     }
@@ -57,11 +57,11 @@ fn __arr__::transpose<T, A, B>(T[A][B] xs) -> T[B][A] {
 fn __arr__::mul<T, A, B, C>(T[A][B] a, T[B][C] b) {
     res: T[A][C];
 
-    for i in 0..a.len() {
-        for j in 0..b[0].len() {
+    for i := 0; i < a.len(); i += 1 {
+        for j := 0; j < b[0].len(); j += 1 {
             sum := 0;
 
-            for k in 0..a[0].len() {
+            for k := 0; k < a[0].len(); k += 1 {
                 sum += a[i][k] * b[k][j];
             }
 
@@ -73,11 +73,11 @@ fn __arr__::mul<T, A, B, C>(T[A][B] a, T[B][C] b) {
 }
 
 fn __arr__::__tuple__<T>(T[2] self) {
-    return $(self[0], self[1]);
+    return (self[0], self[1]);
 }
 
 fn __arr__::__triple__<T>(T[3] self) {
-    return $$(self[0], self[1], self[2]);
+    return (self[0], self[1], self[2]);
 }
 
 fn __arr__::__hash__<T, N>(T[N] self, u64 cap) {

@@ -15,24 +15,24 @@ fn Iterator::zip_internal<T, U, AnyEnded>(
     return Iterator {
         env = Box::new(env).to_ptr(),
         next = fn(Zip<T, U, AnyEnded> *env) {
-            a, b := $(env.a.next(), env.b.next());
+            (a, b) := (env.a.next(), env.b.next());
 
             if a.is_none() || b.is_none() {
                 return None<(T, U)>();
             }
 
-            return Option::Some($(a!, b!));
+            return Option::Some((a!, b!));
         },
         next_back = a.next_back && b.next_back ? fn(Zip<T, U, AnyEnded> *env) {
             a := *#cast(Iterator<T, DoubleEnded> *, &env.a);
             b := *#cast(Iterator<U, DoubleEnded> *, &env.b);
-            a, b := $(a.next_back(), b.next_back());
+            (a, b) := (a.next_back(), b.next_back());
 
             if a.is_none() || b.is_none() {
                 return None<(T, U)>();
             }
 
-            return Option::Some($(a!, b!));
+            return Option::Some((a!, b!));
         } : nil
     };
 }

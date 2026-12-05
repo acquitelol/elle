@@ -63,7 +63,7 @@ fn Iterator::count<T, AnyEnded>(Iterator<T, AnyEnded> self) -> u64 {
 }
 
 fn Iterator::fold<T, U, AnyEnded>(Iterator<T, AnyEnded> self, U initial, fn(U, T) -> U cb) {
-    while _, val := self.next() {
+    while (_, val) := self.next() {
         initial = cb(initial, val);
     }
 
@@ -71,7 +71,7 @@ fn Iterator::fold<T, U, AnyEnded>(Iterator<T, AnyEnded> self, U initial, fn(U, T
 }
 
 fn Iterator::reduce<T, AnyEnded>(Iterator<T, AnyEnded> self, fn(T, T) -> T cb) -> Option<T> {
-    exists, first := self.next();
+    (exists, first) := self.next();
 
     if !exists {
         return None();
@@ -83,8 +83,8 @@ fn Iterator::reduce<T, AnyEnded>(Iterator<T, AnyEnded> self, fn(T, T) -> T cb) -
 fn Iterator::max_by<T, AnyEnded, Ret>(Iterator<T, AnyEnded> self, fn(T, T) -> Ret compare) -> Option<T> {
     res := None<T>();
 
-    while _, val := self.next() {
-        is_some, cur := res;
+    while (_, val) := self.next() {
+        (is_some, cur) := res;
         if !is_some || compare(val, cur) > 0 { res = Some(val); }
     }
 
@@ -98,8 +98,8 @@ fn Iterator::max<T, AnyEnded>(Iterator<T, AnyEnded> self) -> Option<T> {
 fn Iterator::min_by<T, AnyEnded, Ret>(Iterator<T, AnyEnded> self, fn(T, T) -> Ret compare) -> Option<T> {
     res := None<T>();
 
-    while _, val := self.next() {
-        is_some, cur := res;
+    while (_, val) := self.next() {
+        (is_some, cur) := res;
         if !is_some || compare(val, cur) < 0 { res = Some(val); }
     }
 
@@ -123,7 +123,7 @@ fn Iterator::nth<T, AnyEnded>(Iterator<T, AnyEnded> self, u64 n) {
 fn Iterator::last<T, AnyEnded>(Iterator<T, AnyEnded> self) {
     result := None<T>();
 
-    while _, val := self.next() {
+    while (_, val) := self.next() {
         result = Some(val);
     }
 
@@ -133,7 +133,7 @@ fn Iterator::last<T, AnyEnded>(Iterator<T, AnyEnded> self) {
 fn Iterator::collect<T, AnyEnded>(Iterator<T, AnyEnded> self) {
     res := []T;
 
-    while _, val := self.next() {
+    while (_, val) := self.next() {
         res.push(val);
     }
 
@@ -153,7 +153,7 @@ fn Iterator::single<T>(Iterator<T, DoubleEnded> self) -> Iterator<T, SingleEnded
 }
 
 fn Iterator::find_with<T, U, AnyEnded>(Iterator<T, AnyEnded> self, fn(T, U) -> bool predicate, U arg) {
-    while _, val := self.next() {
+    while (_, val) := self.next() {
         if predicate(val, arg) {
             return Some(val);
         }
@@ -167,7 +167,7 @@ fn Iterator::find<T, AnyEnded>(Iterator<T, AnyEnded> self, fn(T) -> bool predica
 }
 
 fn Iterator::any_with<T, U, AnyEnded>(Iterator<T, AnyEnded> self, fn(T, U) -> bool predicate, U arg) {
-    while _, val := self.next() {
+    while (_, val) := self.next() {
         if predicate(val, arg) {
             return true;
         }
@@ -181,7 +181,7 @@ fn Iterator::any<T, AnyEnded>(Iterator<T, AnyEnded> self, fn(T) -> bool predicat
 }
 
 fn Iterator::all_with<T, U, AnyEnded>(Iterator<T, AnyEnded> self, fn(T, U) -> bool predicate, U arg) {
-    while _, val := self.next() {
+    while (_, val) := self.next() {
         if !predicate(val, arg) {
             return false;
         }
@@ -197,7 +197,7 @@ fn Iterator::all<T, AnyEnded>(Iterator<T, AnyEnded> self, fn(T) -> bool predicat
 fn Iterator::position_with<T, U, AnyEnded>(Iterator<T, AnyEnded> self, fn(T, U) -> bool predicate, U arg) {
     i: u64 = 0;
 
-    while _, val := self.next() {
+    while (_, val) := self.next() {
         if predicate(val, arg) {
             return Some(i);
         }

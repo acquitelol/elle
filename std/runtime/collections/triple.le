@@ -21,7 +21,7 @@ fn Triple::__equals__<T, U, V>(Triple<T, U, V> self, Triple<T, U, V> other) {
 }
 
 fn Triple::__tuple__<T, U, V>(Triple<T, U, V> self) {
-    return $(self.x, self.y);
+    return (self.x, self.y);
 }
 
 fn Triple::__triple__<T, U, V>(Triple<T, U, V> self) {
@@ -40,4 +40,3 @@ fn Triple::new<T, U, V>(T x, U y, V z) -> Triple<T, U, V> {
     return Triple { x, y, z };
 }
 
-external fn Triple::new<T, U, V>(T x, U y, V z) @alias($$) -> Triple<T, U, V>;

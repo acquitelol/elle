@@ -32,7 +32,7 @@ fn Option::__equals__<T>(Option<T> self, Option<T> other) {
 
 // Option<T> -> `is_some, T`
 fn Option::__tuple__<T>(Option<T> self) {
-    return $(self.__is_some, self.__value);
+    return (self.__is_some, self.__value);
 }
 
 fn Option::Some<T>(T value) -> Option<T> {
@@ -260,7 +260,7 @@ fn Option::reduce<T, U, V>(Option<T> self, Option<U> other, fn(T, U) -> V cb) {
 
 fn Option::zip<T, U>(Option<T> self, Option<U> other) -> Option<(T, U)> {
     if self.is_some() && other.is_some() {
-        return Some($(self.__value, other.__value));
+        return Some((self.__value, other.__value));
     }
 
     return None();
@@ -279,7 +279,7 @@ fn Option::map<T, Out>(Option<T> self, fn(T) -> Out cb) {
 }
 
 fn Option::ok_or_with<T, E, Arg>(Option<T> self, fn(Arg) -> E cb, Arg arg) {
-    if _, value := self {
+    if (_, value) := self {
         return Ok<T, E>(value);
     } else {
         return Err<T, E>(cb(arg));

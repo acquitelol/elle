@@ -17,7 +17,7 @@ fn Iterator::windows<T, AnyEnded>(
         env = Box::new(env).to_ptr(),
         next = fn(Windows<T, AnyEnded> *env) {
             while env.buf.len() < env.n {
-                if _, item := env.base.next() {
+                if (_, item) := env.base.next() {
                     env.buf.push(item);
                 } else {
                     return None<T[]>();
@@ -26,7 +26,7 @@ fn Iterator::windows<T, AnyEnded>(
 
             out := env.buf.clone();
 
-            if _, item := env.base.next() {
+            if (_, item) := env.base.next() {
                 env.buf.remove(0);
                 env.buf.push(item);
             } else {

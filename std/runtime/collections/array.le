@@ -143,11 +143,11 @@ fn Array::__equals__<T, U>(T[] self, U[] other) -> bool {
 }
 
 fn Array::__tuple__<T>(T[] self) {
-    return $(self.elements[0], self.elements[1]);
+    return (self.elements[0], self.elements[1]);
 }
 
 fn Array::__triple__<T>(T[] self) {
-    return $$(self.elements[0], self.elements[1], self.elements[2]);
+    return (self.elements[0], self.elements[1], self.elements[2]);
 }
 
 fn Array::is_empty<T>(T[] self) -> bool {

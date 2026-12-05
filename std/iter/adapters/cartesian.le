@@ -23,7 +23,7 @@ fn Iterator::cartesian_product_internal<T, U, AnyEnded>(
             if (_, self_value := env.self_value) && env.i < env.other.len() {
                 other_value := env.other[env.i];
                 env.i += 1;
-                return Some($(self_value, other_value));
+                return Some((self_value, other_value));
             }
 
             if env.other.is_empty() { return None(); }
@@ -36,7 +36,7 @@ fn Iterator::cartesian_product_internal<T, U, AnyEnded>(
             self_value := next_self!;
             other_value := env.other.get_unchecked(0);
             env.i = 1;
-            return Some($(self_value, other_value));
+            return Some((self_value, other_value));
         },
         next_back = nil
     };

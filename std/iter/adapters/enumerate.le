@@ -20,9 +20,8 @@ fn Iterator::enumerate<T, AnyEnded>(
                 return None<(u64, T)>();
             }
 
-            result := $(env.count, val!);
             env.count += 1;
-            return Some(result);
+            return Some((env.count, val!));
         },
         next_back = nil,
     };

@@ -33,11 +33,11 @@ fn Result::__equals__<T, E>(Result<T, E> self, Result<T, E> other) {
 }
 
 fn Result::__tuple__<T, E>(Result<T, E> self) {
-    return $(self.__is_ok, self.__value);
+    return (self.__is_ok, self.__value);
 }
 
 fn Result::__triple__<T, E>(Result<T, E> self) {
-    return $$(self.__is_ok, self.__value, self.__error);
+    return (self.__is_ok, self.__value, self.__error);
 }
 
 fn Result::Ok<T, E>(T value) -> Result<T, E> {

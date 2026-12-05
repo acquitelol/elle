@@ -58,7 +58,7 @@ fn JsonValue::to_string(JsonValue self) -> string {
     } else if self.tag == JsonValueKind::Object {
         res := self.object.iter()
             .map(fn: {
-                key, value := it;
+                (key, value) := it;
                 return "\"{}\":{}".format(key, value.to_string());
             })
             .collect()
