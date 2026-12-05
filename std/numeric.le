@@ -1,3 +1,4 @@
+namespace std;
 global pub;
 
 fn u8::from<T>(T value) {
@@ -52,3 +53,96 @@ external fn i64::truncate(i64 self) -> i32;
 external fn i32::promote(i32 self) -> i64;
 external fn i64::mod(i64 self, i64 other) -> i64;
 external fn i32::mod(i32 self, i32 other) -> i32;
+
+fn std::to_base<T>(T n, T base) {
+    result: T = 0;
+    place: T = 1;
+    
+    while n > 0 {
+        d := n % base;
+        result += d * place;
+        place *= 10;
+        n /= base;
+    }
+
+    return result;
+}
+
+fn u8::to_base(u8 self, u8 base) {
+    return std::to_base(self, base);
+}
+
+fn u16::to_base(u16 self, u16 base) {
+    return std::to_base(self, base);
+}
+
+fn u32::to_base(u32 self, u32 base) {
+    return std::to_base(self, base);
+}
+
+fn u64::to_base(u64 self, u64 base) {
+    return std::to_base(self, base);
+}
+
+fn i8::to_base(i8 self, i8 base) {
+    return std::to_base(self, base);
+}
+
+fn i16::to_base(i16 self, i16 base) {
+    return std::to_base(self, base);
+}
+
+fn i32::to_base(i32 self, i32 base) {
+    return std::to_base(self, base);
+}
+
+fn i64::to_base(i64 self, i64 base) {
+    return std::to_base(self, base);
+}
+
+fn std::numeric_replace<T>(T n, T a, T b) {
+    result: T = 0;
+    place: T = 1;
+    
+    while n > 0 {
+        d := n % 10;
+        result += (d == a ? b : d) * place;
+        place *= 10;
+        n /= 10;
+    }
+
+    return result;
+}
+
+fn u8::replace(u8 self, u8 a, u8 b) {
+    return std::numeric_replace(self, a, b);
+}
+
+fn u16::replace(u16 self, u16 a, u16 b) {
+    return std::numeric_replace(self, a, b);
+}
+
+fn u32::replace(u32 self, u32 a, u32 b) {
+    return std::numeric_replace(self, a, b);
+}
+
+fn u64::replace(u64 self, u64 a, u64 b) {
+    return std::numeric_replace(self, a, b);
+}
+
+fn i8::replace(i8 self, i8 a, i8 b) {
+    return std::numeric_replace(self, a, b);
+}
+
+fn i16::replace(i16 self, i16 a, i16 b) {
+    return std::numeric_replace(self, a, b);
+}
+
+fn i32::replace(i32 self, i32 a, i32 b) {
+    return std::numeric_replace(self, a, b);
+}
+
+fn i64::replace(i64 self, i64 a, i64 b) {
+    return std::numeric_replace(self, a, b);
+}
+
