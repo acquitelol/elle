@@ -1,32 +1,54 @@
 use std/time;
-namespace perf;
 global pub;
 
-fn perf::now() {
-    res := TimeSpec {};
-    clock_gettime(Clock::Monotonic, &res);
-    return res;
+struct Perf {
+    @unused u64 attempts,
+    @unused string label,
 }
 
-fn perf::__internal_this_with<Arg, R>(fn(Arg) -> R f, Arg arg, ElleMeta meta) -> R {
-    attempts := 1e2;
-    start := perf::now();
+fn Perf::new() {
+    return Perf { attempts = 100, label = "Computation" };
+}
+
+fn Perf::with_attempts(Perf self, u64 attempts) {
+    attempts = attempts >= 1 ? attempts : 1;
+    return Perf { attempts, ..self };
+}
+
+fn Perf::with_label(Perf self, string label) {
+    return Perf { label, ..self };
+}
+
+fn Perf::now() {
+    res := #alloca(TimeSpec, 1);
+    clock_gettime(Clock::Monotonic, res);
+    return *res;
+}
+
+fn Perf::__internal_this_with<Arg, R>(Perf self, fn(Arg) -> R f, Arg arg) -> (f64, R) {
+    start := Perf::now();
+    first := f(arg);
     
-    for i := 0; i < attempts - 1; i += 1 {
-        f(arg);
-    }
-
-    end := perf::now();
-    $printf("`{}' ran in {}qs ({} attempts)", 
-        meta.exprs[0],
-        end.diff(start).display_as(1e-2 / attempts), attempts);
-    return f(arg);
+    for i := 0; i < self.attempts - 1; i += 1 { f(arg); }
+    average := (Perf::now().diff(start) / self.attempts) * 1e-3;
+    
+    $printf("{} ran in {}us ({} attempts)", self.label, average, self.attempts);
+    return $(average, first);
 }
 
-fn perf::this_with<Arg, R>(ElleMeta meta, fn(Arg) -> R f, Arg arg) -> R {
-    return perf::__internal_this_with(f, arg, meta);
+fn Perf::measure_with<Arg, R>(Perf self, fn(Arg) -> R f, Arg arg) -> (f64, R) {
+    return self.__internal_this_with(f, arg);
 }
 
-fn perf::this<R>(ElleMeta meta, fn() -> R f) -> R {
-    return perf::__internal_this_with(fn: it(), f, meta);
+fn Perf::measure<R>(Perf self, fn() -> R f) -> (f64, R) {
+    return self.__internal_this_with(fn: it(), f);
 }
+
+fn Perf::this_with<Arg, R>(Perf self, fn(Arg) -> R f, Arg arg) -> R {
+    return self.measure_with(f, arg).y;
+}
+
+fn Perf::this<R>(Perf self, fn() -> R f) -> R {
+    return self.measure(f).y;
+}
+

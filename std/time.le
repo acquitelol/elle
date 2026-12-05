@@ -28,18 +28,10 @@ struct TimeSpec {
 }
 
 !external fn TimeSpec::diff(TimeSpec self, TimeSpec other) {
-    return TimeSpec {
-        sec = self.sec - other.sec,
-        nsec = self.nsec - other.nsec
-    };
-}
+    sec := self.sec - other.sec;
+    nsec := self.nsec - other.nsec;
 
-// TimeSpec::display(1e-9) for ns
-// TimeSpec::display(1e-6) for qs
-// TimeSpec::display(1e-3) for ms
-// TimeSpec::display(1)    for s
-!external fn TimeSpec::display_as(TimeSpec self, f32 scale) {
-    return "{}".format((self.sec + 1e-9 * self.nsec) / scale);
+    return #cast(f64, sec * 1e9 + nsec);
 }
 
 fn asctime(time_info *timeptr) -> string;
