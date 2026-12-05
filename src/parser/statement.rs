@@ -17,7 +17,7 @@ use super::enums::{
 use super::parser::{EnumPool, StructPool, create_generic_struct};
 use crate::compiler::qbe::r#type::Type;
 use crate::lexer::enums::{Attribute, MutRc};
-use crate::misc::constants::{CALL_PATH, ITER_CONSTANT, get_CALL_PATH};
+use crate::misc::constants::ITER_CONSTANT;
 use crate::parser::enums::{BlockStatement, TupleDeclare, WhileLoopStatement};
 use crate::{
     GENERIC_END, GENERIC_IDENTIFIER,

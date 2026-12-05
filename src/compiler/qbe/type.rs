@@ -284,7 +284,7 @@ impl Type {
     }
 
     pub fn to_internal_id(&self) -> String {
-        const fn ty_to_num(ty: &Type) -> u8 {
+        fn ty_to_num(ty: &Type) -> u8 {
             match ty {
                 Type::UnsignedByte => 4,
                 Type::UnsignedHalfword => 5,
@@ -465,7 +465,9 @@ impl Type {
                                 }
                             }
 
-                            res.push(internal_match(parts).unwrap());
+                            if let Some(inner) = internal_match(parts) {
+                                res.push(inner);
+                            }
                         }
 
                         let return_type = res.pop();
@@ -503,6 +505,8 @@ impl Type {
                         Some(Type::Unknown(parts.next().unwrap().to_string()))
                     } else if part == GENERIC_END {
                         internal_match(parts)
+                    } else if part == "" {
+                        None
                     } else {
                         Some(Type::Struct(
                             if parts.peek().is_some_and(|part| *part == GENERIC_IDENTIFIER) {
