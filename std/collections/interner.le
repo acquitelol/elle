@@ -1,0 +1,27 @@
+use std/collections/hashmap;
+
+struct Interner<T> {
+    HashMap<T, u64> *to,
+    HashMap<u64, T> *from,
+    u64 next_id
+}
+
+fn Interner::new<T>() -> Interner<T> {
+    return Interner { to = HashMap::new(), from = HashMap::new(), next_id = 0 };
+}
+
+fn Interner::intern<T>(Interner<T> *self, T value) -> u64 {
+    if self.to.contains_key(value) {
+        return self.to.get_unchecked(value);
+    }
+
+    id := self.next_id;
+    self.next_id += 1;
+    self.to[value] = id;
+    self.from[id] = value;
+    return id;
+}
+
+fn Interner::get<T>(Interner<T> *self, u64 id) -> Option<T> {
+    return self.from.get(id);
+}
