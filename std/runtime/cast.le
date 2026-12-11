@@ -22,7 +22,7 @@ fn bool::try_parse(string str, bool *res) {
 }
 
 !pub fn __internal_is_valid(string str, string ty) -> bool {
-    valid_strspn := #["-0123456789", "-0123456789", "-0123456789."];
+    valid_strspn := #["-+0123456789", "-+0123456789", "-+0123456789", "-+0123456789", "-+0123456789."];
     valid_types := #["i32", "i64", "u32", "u64", "f64"];
     type_index := -1;
 

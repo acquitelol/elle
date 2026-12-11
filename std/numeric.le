@@ -1,3 +1,5 @@
+use std/math;
+
 namespace std;
 global pub;
 
@@ -146,3 +148,10 @@ fn i64::replace(i64 self, i64 a, i64 b) {
     return std::numeric_replace(self, a, b);
 }
 
+fn f32::digits(f64 x) {
+    return math::floor(math::log10f(x)) + 1;
+}
+
+fn f64::digits(f64 x) {
+    return math::floor(math::log10(x)) + 1;
+}

@@ -199,9 +199,19 @@ fn HashMap::get_or_insert<T, U>(HashMap<T, U> *self, T key, U value) {
     return value;
 }
 
-// Returns nil (0) if the key does not exist
 fn HashMap::get<T, U>(HashMap<T, U> *self, T key) {
     return __internal_hashmap_get(self, key);
+}
+
+fn HashMap::get_unchecked<T, U>(HashMap<T, U> *self, T key) {
+    return __internal_hashmap_get(self, key).__value;
+}
+
+fn HashMap::shallow_clone<T, U>(HashMap<T, U> *self) -> HashMap<T, U> * {
+    new_self := #alloc(HashMap<T, U>);
+    new_self.table = self.table.clone();
+    new_self.size = self.size;
+    return new_self;
 }
 
 fn HashMap::remove<T, U>(HashMap<T, U> *self, T key) -> Option<U> {

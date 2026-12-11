@@ -69,7 +69,7 @@ fn Array::bytes(u64 capacity) {
 }
 
 fn Array::filled<T>(u64 capacity) -> T[] {
-    return Array::with_capacity<T>(capacity).fill(0);
+    return Array::with_capacity<T>(capacity).fill(#cast(T, 0));
 }
 
 fn Array::filled_with<T>(u64 capacity, T value) -> T[] {
@@ -273,6 +273,10 @@ fn Array::split_iter<T>(T[] self, T[] delimiter) -> Iterator<T[], DoubleEnded> {
             return Some(__internal_split_part(env, env.back));
         }
     };
+}
+
+fn Array::split<T>(T[] self, T[] delimiter) {
+    return self.split_iter(delimiter).collect();
 }
 
 fn Array::chunks<T>(T[] self, u64 size) {

@@ -35,3 +35,27 @@ external fn DefaultMap::iter<K, V>(DefaultMap<K, V> *self)
 fn DefaultMap::to_array<K, V>(DefaultMap<K, V> *self) {
     return self.inner.to_array();
 }
+
+fn DefaultMap::keys<K, V>(DefaultMap<K, V> *self) {
+    return self.inner.keys();
+}
+
+fn DefaultMap::values<K, V>(DefaultMap<K, V> *self) {
+    return self.inner.values();
+}
+
+fn DefaultMap::iter<K, V>(DefaultMap<K, V> *self) {
+    return self.inner.iter();
+}
+
+fn DefaultMap::size<K, V>(DefaultMap<K, V> *self) {
+    return self.inner.size();
+}
+
+fn DefaultMap::contains_key<K, V>(DefaultMap<K, V> *self, K key) {
+    return self.inner.contains_key(key);
+}
+
+fn DefaultMap::get<K, V>(DefaultMap<K, V> *self, K key) {
+    return self.inner.get(key);
+}

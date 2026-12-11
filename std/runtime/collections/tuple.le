@@ -21,6 +21,26 @@ fn Tuple::__tuple__<T, U>((T, U) self) {
     return self;
 }
 
+fn Tuple::add<T, U>((T, U) self, (T, U) other) {
+    return (self.x + other.x, self.y + other.y);
+}
+
+fn Tuple::sub<T, U>((T, U) self, (T, U) other) {
+    return (self.x - other.x, self.y - other.y);
+}
+
+fn Tuple::mul<T, U>((T, U) self, (T, U) other) {
+    return (self.x * other.x, self.y * other.y);
+}
+
+fn Tuple::div<T, U>((T, U) self, (T, U) other) {
+    return (self.x / other.x, self.y / other.y);
+}
+
+fn Tuple::mod<T, U>((T, U) self, (T, U) other) {
+    return (self.x % other.x, self.y % other.y);
+}
+
 fn Tuple::sum<T, U>((T, U) self) {
     return self.x + self.y;
 }
@@ -31,6 +51,10 @@ fn Tuple::product<T, U>((T, U) self) {
 
 fn Tuple::swap<T, U>((T, U) self) {
     return (self.y, self.x);
+}
+
+fn Tuple::to<U, T>((T, T) self) -> (U, U) {
+    return (#cast(U, self.x), #cast(U, self.y));
 }
 
 fn Tuple::new<T, U>(T x, U y) -> (T, U) {

@@ -49,6 +49,10 @@ fn math::abs<T>(T x) -> T {
     return x > 0 ? x : -x;
 }
 
+fn math::abs_diff<T>(T a, T b) -> T {
+    return a > b ? a - b : b - a;
+}
+
 fn math::min<T>(T a, T b) -> T {
     return a < b ? a : b;
 }
@@ -59,4 +63,20 @@ fn math::max<T>(T a, T b) -> T {
 
 fn math::clamp<T>(T value, T min_value, T max_value) -> T {
     return math::max(min_value, math::min(value, max_value));
+}
+
+fn math::isqrt<T>(T n) -> T {
+    if n < 2 {
+        return n;
+    }
+
+    x := n;
+    y := (x + 1) / 2;
+
+    while y < x {
+        x = y;
+        y = (x + n / x) / 2;
+    }
+
+    return x;
 }

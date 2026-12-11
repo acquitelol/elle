@@ -26,15 +26,24 @@ fn Perf::now() {
 }
 
 fn Perf::__internal_this_with<Arg, R>(Perf self, fn(Arg) -> R f, Arg arg) -> (f64, R) {
+    time_sum := 0;
+    i := 0;
+    
     start := Perf::now();
-    
-    for i := 0; i < self.attempts - 1; i += 1 { f(arg); }
-    last := f(arg);
 
-    end := Perf::now();
-    average := (end.diff(start) / self.attempts) * 1e-3;
+    for; i < self.attempts && time_sum < 2e9; i += 1 { 
+        time_within_start := Perf::now();
+        f(arg); 
+        time_within_end := Perf::now();
+        time_sum += time_within_end.diff(time_within_start);
+    }
     
-    $printf("{} ran in {}us ({} attempts)", self.label, average, self.attempts);
+    last := f(arg);
+    
+    end := Perf::now();
+    average := (end.diff(start) / i) * 1e-3;
+    
+    $printf("{} ran in {}us ({} attempts)", self.label, average, i);
     return (average, last);
 }
 

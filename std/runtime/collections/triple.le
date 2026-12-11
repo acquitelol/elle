@@ -28,6 +28,26 @@ fn Triple::__triple__<T, U, V>(Triple<T, U, V> self) {
     return self;
 }
 
+fn Triple::add<T, U, V>((T, U, V) self, (T, U, V) other) {
+    return (self.x + other.x, self.y + other.y, self.z + other.z);
+}
+
+fn Triple::sub<T, U, V>((T, U, V) self, (T, U, V) other) {
+    return (self.x - other.x, self.y - other.y, self.z - other.z);
+}
+
+fn Triple::mul<T, U, V>((T, U, V) self, (T, U, V) other) {
+    return (self.x * other.x, self.y * other.y, self.z * other.z);
+}
+
+fn Triple::div<T, U, V>((T, U, V) self, (T, U, V) other) {
+    return (self.x / other.x, self.y / other.y, self.y / other.y);
+}
+
+fn Triple::mod<T, U, V>((T, U, V) self, (T, U, V) other) {
+    return (self.x % other.x, self.y % other.y, self.z % other.z);
+}
+
 fn Triple::sum<T, U, V>((T, U, V) self) {
     return self.x + self.y + self.z;
 }

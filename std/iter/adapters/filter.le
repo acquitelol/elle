@@ -1,19 +1,30 @@
 use std/iter/core;
+use std/unit;
 global pub;
 
+// Note: Unit is a placeholder for the Arg generic.
+// This avoids monomorphizing the callback or passing
+// the argument by pointer to the callback.
 struct Filter<T, AnyEnded> {
     Iterator<T, AnyEnded> base,
-    fn(T) -> bool predicate
+    fn(T, Unit) -> bool predicate,
+    void *arg
 }
 
-fn Iterator::filter<T, AnyEnded>
-    (Iterator<T, AnyEnded> self,
-    fn(T) -> bool predicate
+!pub fn __internal_filter_iter<T, Arg, AnyEnded>(
+    Iterator<T, AnyEnded> self,
+    fn(T, Arg) -> bool predicate,
+    Arg arg
 ) -> Iterator<T, AnyEnded> {
-    env: Filter<T, AnyEnded> = Filter { base = self, predicate };
+    filter: Filter<T, AnyEnded> = Filter {
+        base = self,
+        predicate = #cast(fn(T, Unit) -> bool, predicate),
+        arg = Box::new(arg).to_ptr()
+    };
 
     return Iterator {
-        env = Box::new(env).to_ptr(),
+        env = Box::new(filter).to_ptr(),
+
         next = fn(Filter<T, AnyEnded> *env) {
             for ;; {
                 val := env.base.next();
@@ -22,11 +33,13 @@ fn Iterator::filter<T, AnyEnded>
                     return None<T>();
                 }
 
-                if (cb := env.predicate) && cb(val!) {
+                if (predicate := #cast(fn(T, Arg) -> bool, env.predicate)) &&
+                    predicate(val!, *#cast(Arg *, env.arg)) {
                     return val;
                 }
             }
         },
+
         next_back = self.next_back ? fn(Filter<T, AnyEnded> *env) {
             for ;; {
                 base := *#cast(Iterator<T, DoubleEnded> *, &env.base);
@@ -36,10 +49,30 @@ fn Iterator::filter<T, AnyEnded>
                     return None<T>();
                 }
 
-                if (cb := env.predicate) && cb(val!) {
+                if (predicate := #cast(fn(T, Arg) -> bool, env.predicate)) &&
+                    predicate(val!, *#cast(Arg *, env.arg)) {
                     return val;
                 }
             }
         } : nil
     };
+}
+
+fn Iterator::filter<T, AnyEnded>(
+    Iterator<T, AnyEnded> self,
+    fn(T) -> bool predicate
+) -> Iterator<T, AnyEnded> {
+    return __internal_filter_iter(
+        self,
+        fn(x, predicate) predicate(x),
+        predicate
+    );
+}
+
+fn Iterator::filter_with<T, Arg, AnyEnded>(
+    Iterator<T, AnyEnded> self,
+    fn(T, Arg) -> bool predicate,
+    Arg arg
+) -> Iterator<T, AnyEnded> {
+    return __internal_filter_iter(self, predicate, arg);
 }

@@ -22,7 +22,9 @@ fn HashSet::new<T>() -> HashSet<T> * {
 }
 
 fn HashSet::with_capacity<T>(u64 capacity) -> HashSet<T> * {
-    return HashSet { map = HashMap::with_capacity(capacity) };
+    self := #alloc(HashSet<T>);
+    self.map = HashMap::with_capacity(capacity);
+    return self;
 }
 
 fn HashSet::with_entries<T, N>(T[N] elements) -> HashSet<T> * {
@@ -85,6 +87,20 @@ fn HashSet::clear<T>(HashSet<T> *self) {
 
 fn HashSet::__iter__<T>(HashSet<T> *self) {
     return self.map.keys();
+}
+
+fn HashSet::__equals__<T>(HashSet<T> *self, HashSet<T> *other) {
+    if self.map.size() != other.map.size() {
+        return false;
+    }
+
+    for a in self {
+        if !other.contains(a) {
+            return false;
+        }
+    }
+
+    return true;
 }
 
 external fn HashSet::__iter__<T>(HashSet<T> *self) 
