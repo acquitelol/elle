@@ -10,33 +10,115 @@ use std/math;
 
 global pub;
 
-struct HashMapBucket<T, U> {
-    @unused T key,
-    @unused U value,
-    bool full
-}
+// Robin Hood open-addressing hashmap.
 
-fn HashMapBucket::new<T, U>() -> HashMapBucket<T, U> * {
-    self := #alloc(HashMapBucket<T, U>);
-    self.full = false;
-    return self;
-}
-
+// Invariants:
+//  - capacity is a power of two and >= 4, mask == capacity - 1
+//  - size * 8 <= capacity * 7 (max load factor 7/8), so there is always an empty
+//    slot and every probe loop terminates
 struct HashMap<T, U> @nofmt {
-    HashMapBucket<T, U> *[] table,
-    u64 size
+    T[] keys,
+    U[] values,
+    u32[] dists,
+    u64 size,
+    u64 capacity,
+    u64 mask
+}
+
+fn HashMap::internal_alloc<T, U>(HashMap<T, U> *self, u64 capacity) {
+    self.keys = Array::with_capacity(capacity);
+    self.values = Array::with_capacity(capacity);
+    self.dists = Array::with_capacity(capacity);
+
+    for i: u64 = 0; i < capacity; i += 1 {
+        self.dists.push(0u32);
+    }
+
+    self.keys.size = capacity;
+    self.values.size = capacity;
+    self.dists.size = capacity;
+
+    self.capacity = capacity;
+    self.mask = capacity - 1;
+    self.size = 0;
+}
+
+fn HashMap::internal_find<T, U>(HashMap<T, U> *self, T key) -> u64 {
+    idx := hash::internal_hash_splitmix64(key.__hash__()) & self.mask;
+    dist: u32 = 1;
+
+    while true {
+        d := self.dists.elements[idx];
+
+        if d == 0 || d < dist {
+            return self.capacity;
+        }
+
+        if d == dist && self.keys.elements[idx] == key {
+            return idx;
+        }
+
+        idx = (idx + 1) & self.mask;
+        dist += 1;
+    }
+
+    return self.capacity;
+}
+
+fn HashMap::internal_insert<T, U>(HashMap<T, U> *self, T key, U value) -> bool {
+    cur_key := key;
+    cur_value := value;
+    swapped := false;
+
+    idx := hash::internal_hash_splitmix64(key.__hash__()) & self.mask;
+    dist: u32 = 1;
+
+    while true {
+        d := self.dists.elements[idx];
+
+        if d == 0 {
+            self.keys.elements[idx] = cur_key;
+            self.values.elements[idx] = cur_value;
+            self.dists.elements[idx] = dist;
+            self.size += 1;
+            return true;
+        }
+
+        if !swapped && d == dist && self.keys.elements[idx] == cur_key {
+            self.values.elements[idx] = cur_value;
+            return true;
+        }
+
+        if d < dist {
+            tmp_key := self.keys.elements[idx];
+            tmp_value := self.values.elements[idx];
+
+            self.keys.elements[idx] = cur_key;
+            self.values.elements[idx] = cur_value;
+            self.dists.elements[idx] = dist;
+
+            cur_key = tmp_key;
+            cur_value = tmp_value;
+            dist = d;
+            swapped = true;
+        }
+
+        idx = (idx + 1) & self.mask;
+        dist += 1;
+    }
+
+    return false;
 }
 
 fn HashMap::with_capacity<T, U>(u64 initial_capacity) -> HashMap<T, U> * {
     self := #alloc(HashMap<T, U>);
-    self.table = Array::with_capacity(initial_capacity);
-    self.size = 0;
 
-    for i: u64 = 0; i < initial_capacity; i += 1 {
-        self.table.push(HashMapBucket::new<T, U>());
+    cap: u64 = 4;
+    while cap * 7 < initial_capacity * 8 {
+        cap *= 2;
     }
 
-    self.table.size = self.table.capacity;
+    HashMap::internal_alloc(self, cap);
     return self;
 }
 
@@ -44,7 +126,7 @@ fn HashMap::new<T, U>() -> HashMap<T, U> * {
     return HashMap::with_capacity(4);
 }
 
-!pub fn __internal_key_exists_check<T, U>(HashMap<T, U> self, T key, ElleMeta meta) {
+!pub fn HashMap::key_exists_check<T, U>(HashMap<T, U> *self, T key, ElleMeta meta) {
     if !self.contains_key(key) {
         io::cprintf(
             "[%s:%d:%d] ERROR: Key '%s' does not exist in this HashMap.\n"
@@ -61,12 +143,17 @@ fn HashMap::new<T, U>() -> HashMap<T, U> * {
 }
 
 fn HashMap::__load__<T, U>(ElleMeta meta, HashMap<T, U> *self, T key) {
-    __internal_key_exists_check(self, key, meta);
-    return self.unsafe_get(key);
+    idx := self.internal_find(key);
+
+    if idx >= self.capacity {
+        self.key_exists_check(key, meta);
+    }
+
+    return self.values.elements[idx];
 }
 
 fn HashMap::__load_ref__<T, U>(ElleMeta meta, HashMap<T, U> *self, T key) {
-    __internal_key_exists_check(self, key, meta);
+    self.key_exists_check(key, meta);
     return Box::new(self.unsafe_get(key)).to_ptr();
 }
 
@@ -78,13 +165,13 @@ fn HashMap::__fmt__<T, U>(HashMap<T, U> self, i32 nesting) {
     res := "{";
     if !self.is_empty() { res.push('\n'); }
 
-    for i: u64 = 0; i < self.table.len(); i += 1 {
-        key := self.table.elements[i].key;
-        value := self.table.elements[i].value;
-
-        if !self.table.get_unchecked(i).full {
+    for i: u64 = 0; i < self.capacity; i += 1 {
+        if self.dists.elements[i] == 0 {
             continue;
         }
+
+        key := self.keys.elements[i];
+        value := self.values.elements[i];
 
         res.extend(" ".repeat(4 * (nesting + 1)));
         res.extend(key.__fmt__(nesting + 1));
@@ -111,7 +198,7 @@ fn HashMap::__equals__<T, U>(HashMap<T, U> *self, HashMap<T, U> *other) {
 }
 
 fn HashMap::with_entries<T, U, N>((T, U)[N] elements) -> HashMap<T, U> * {
-    self := HashMap::with_capacity<T, U>(elements.len());
+    self := HashMap::with_capacity<T, U>(elements.len() ?: 4);
 
     for i: u64 = 0; i < elements.len(); i += 1 {
         (key, value) := elements[i];
@@ -141,62 +228,42 @@ external fn HashMap::with_entries_iter<T, U, AnyEnded>(Iterator<(T, U), AnyEnded
     @alias(HashMap::from_iter) -> HashMap<T, U> *;
 
 fn HashMap::put<T, U>(HashMap<T, U> *self, T key, U value) -> bool {
-    if self.size >= self.table.capacity * 0.7 {
-        self.resize(self.table.capacity * 2);
+    if (self.size + 1) * 8 > self.capacity * 7 {
+        self.resize(self.capacity * 2);
     }
 
-    idx := key.__hash__() % self.table.capacity;
-    start_idx := idx;
-
-    while idx < self.table.size {
-        if !self.table.get_unchecked(idx).full 
-            || self.table.get_unchecked(idx).key == key 
-        {
-            if !self.table.get_unchecked(idx).full {
-                self.size += 1;
-            }
-
-            self.table.elements[idx].key = key;
-            self.table.elements[idx].value = value;
-            self.table.elements[idx].full = true;
-            return true;
-        }
-
-        idx = (idx + 1) % self.table.capacity;
-        if idx == start_idx { return false; }
-    }
-
-    return false;
+    return self.internal_insert(key, value);
 }
 
 external fn HashMap::put<T, U>(HashMap<T, U> *self, T key, U value) 
     @alias(HashMap::set) -> bool;
 
-!pub fn __internal_hashmap_get<T, U>(HashMap<T, U> *self, T key) -> Option<U> {
-    idx := key.__hash__() % self.table.capacity;
-    start_idx := idx;
+fn HashMap::internal_get<T, U>(HashMap<T, U> *self, T key) -> Option<U> {
+    idx := self.internal_find(key);
 
-    while idx < self.table.size && self.table[idx].full {
-        if self.table.get_unchecked(idx).key == key {
-            return Some<U>(self.table.get_unchecked(idx).value);
-        }
-
-        idx = (idx + 1) % self.table.capacity;
-        if idx == start_idx { break; }
+    if idx == self.capacity {
+        return None<U>();
     }
 
-    return None<U>();
+    return Some<U>(self.values.elements[idx]);
 }
 
 // Panics if the key does not exist
 fn HashMap::unsafe_get<T, U>(ElleMeta meta, HashMap<T, U> *self, T key) {
-    __internal_key_exists_check(self, key, meta);
-    return __internal_hashmap_get(self, key)!;
+    idx := self.internal_find(key);
+
+    if idx == self.capacity {
+        self.key_exists_check(key, meta);
+    }
+
+    return self.values.elements[idx];
 }
 
 fn HashMap::get_or_insert<T, U>(HashMap<T, U> *self, T key, U value) {
-    if self.contains_key(key) {
-        return self.unsafe_get(key);
+    idx := self.internal_find(key);
+
+    if idx != self.capacity {
+        return self.values.elements[idx];
     }
 
     self.set(key, value);
@@ -204,75 +271,77 @@ fn HashMap::get_or_insert<T, U>(HashMap<T, U> *self, T key, U value) {
 }
 
 fn HashMap::get<T, U>(HashMap<T, U> *self, T key) {
-    return __internal_hashmap_get(self, key);
+    return self.internal_get(key);
 }
 
 fn HashMap::get_unchecked<T, U>(HashMap<T, U> *self, T key) {
-    return __internal_hashmap_get(self, key).__value;
+    return self.internal_get(key).__value;
 }
 
 fn HashMap::shallow_clone<T, U>(HashMap<T, U> *self) -> HashMap<T, U> * {
     new_self := #alloc(HashMap<T, U>);
-    new_self.table = self.table.clone();
+    new_self.keys = self.keys.clone();
+    new_self.values = self.values.clone();
+    new_self.dists = self.dists.clone();
     new_self.size = self.size;
+    new_self.capacity = self.capacity;
+    new_self.mask = self.mask;
     return new_self;
 }
 
 fn HashMap::remove<T, U>(HashMap<T, U> *self, T key) -> Option<U> {
-    idx := key.__hash__() % self.table.capacity;
-    start_idx := idx;
+    idx := self.internal_find(key);
 
-    while idx < self.table.size && self.table[idx].full {
-        if self.table[idx].key == key {
-            value := self.table.get_unchecked(idx).value;
-            self.table.elements[idx].full = false;
-            self.size -= 1;
-            return Some<U>(value);
-        }
-
-        idx = (idx + 1) % self.table.capacity;
-        if idx == start_idx { break; }
+    if idx == self.capacity {
+        return None<U>();
     }
 
-    return None<U>();
+    value := self.values.elements[idx];
+
+    while true {
+        next := (idx + 1) & self.mask;
+        next_dist := self.dists.elements[next];
+
+        if next_dist <= 1 {
+            self.dists.elements[idx] = 0;
+            break;
+        }
+
+        self.keys.elements[idx] = self.keys.elements[next];
+        self.values.elements[idx] = self.values.elements[next];
+        self.dists.elements[idx] = next_dist - 1;
+        idx = next;
+    }
+
+    self.size -= 1;
+    return Some<U>(value);
 }
 
 fn HashMap::contains_key<T, U>(HashMap<T, U> *self, T key) -> bool {
-    idx := key.__hash__() % self.table.capacity;
-    start_idx := idx;
-
-    while idx < self.table.size && self.table[idx].full {
-        if self.table[idx].key == key {
-            return true;
-        }
-
-        idx = (idx + 1) % self.table.capacity;
-        if idx == start_idx { break; }
-    }
-
-    return false;
+    return self.internal_find(key) != self.capacity;
 }
 
 fn HashMap::resize<T, U>(HashMap<T, U> *self, u64 new_capacity) {
-    old_table := self.table;
-
-    self.table = Array::with_capacity(new_capacity);
-    self.size = 0;
-
-    for i: u64 = 0; i < new_capacity; i += 1 {
-        self.table.push(HashMapBucket::new<T, U>());
+    cap: u64 = 4;
+    while cap < new_capacity || cap * 7 < self.size * 8 {
+        cap *= 2;
     }
 
-    for i: u64 = 0; i < old_table.len(); i += 1 {
-        if old_table.get_unchecked(i).full {
-            self.put(
-                old_table.get_unchecked(i).key,
-                old_table.get_unchecked(i).value
+    old_keys := self.keys;
+    old_values := self.values;
+    old_dists := self.dists;
+    old_capacity := self.capacity;
+
+    self.internal_alloc(cap);
+
+    for i: u64 = 0; i < old_capacity; i += 1 {
+        if old_dists.elements[i] != 0 {
+            self.internal_insert(
+                old_keys.elements[i],
+                old_values.elements[i]
             );
         }
     }
-
-    self.table.size = self.table.capacity;
 }
 
 fn HashMap::size<T, U>(HashMap<T, U> *self) {
@@ -284,10 +353,11 @@ fn HashMap::is_empty<T, U>(HashMap<T, U> *self) -> bool {
 }
 
 fn HashMap::clear<T, U>(HashMap<T, U> *self) {
+    zero: u32 = 0;
     self.size = 0;
 
-    for i: u64 = 0; i < self.table.capacity; i += 1 {
-        self.table[i].full = false;
+    for i: u64 = 0; i < self.capacity; i += 1 {
+        self.dists.elements[i] = zero;
     }
 }
 
@@ -296,8 +366,12 @@ fn HashMap::to_array<T, U>(HashMap<T, U> *self) {
 }
 
 fn HashMap::replace<T, U>(HashMap<T, U> *self, HashMap<T, U> other) {
-    self.table = other.table;
+    self.keys = other.keys;
+    self.values = other.values;
+    self.dists = other.dists;
     self.size = other.size;
+    self.capacity = other.capacity;
+    self.mask = other.mask;
     return self;
 }
 
@@ -312,9 +386,9 @@ fn HashMap::keys<T, U>(HashMap<T, U> *self) -> Iterator<T, SingleEnded> {
     return Iterator {
         env = Box::new(env).to_ptr(),
         next = fn(HashMapEnv<T, U> *env) {
-            while env.i < env.base.table.len() {
-                if env.base.table.elements[env.i].full {
-                    key := env.base.table.elements[env.i].key;
+            while env.i < env.base.capacity {
+                if env.base.dists.elements[env.i] != 0 {
+                    key := env.base.keys.elements[env.i];
                     env.i += 1;
                     return Some(key);
                 }
@@ -332,9 +406,9 @@ fn HashMap::values<T, U>(HashMap<T, U> *self) -> Iterator<U, SingleEnded> {
     return Iterator {
         env = Box::new(env).to_ptr(),
         next = fn(HashMapEnv<T, U> *env) {
-            while env.i < env.base.table.len() {
-                if env.base.table.elements[env.i].full {
-                    value := env.base.table.elements[env.i].value;
+            while env.i < env.base.capacity {
+                if env.base.dists.elements[env.i] != 0 {
+                    value := env.base.values.elements[env.i];
                     env.i += 1;
                     return Some(value);
                 }
@@ -352,10 +426,10 @@ fn HashMap::__iter__<T, U>(HashMap<T, U> *self) -> Iterator<(T, U), SingleEnded>
     return Iterator {
         env = Box::new(env).to_ptr(),
         next = fn(HashMapEnv<T, U> *env) {
-            while env.i < env.base.table.len() {
-                if env.base.table.elements[env.i].full {
-                    key := env.base.table.elements[env.i].key;
-                    value := env.base.table.elements[env.i].value;
+            while env.i < env.base.capacity {
+                if env.base.dists.elements[env.i] != 0 {
+                    key := env.base.keys.elements[env.i];
+                    value := env.base.values.elements[env.i];
                     env.i += 1;
                     return Some((key, value));
                 }

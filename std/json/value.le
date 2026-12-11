@@ -141,6 +141,11 @@ fn `JsonValue.__load__.0.2.15.1`(ElleMeta meta, JsonValue self, string i) {
     return self.object[i]; 
 }
 
+fn `JsonValue.__load__.0.7.1`(ElleMeta meta, JsonValue *self, u64 i) { 
+    return self[i]; 
+}
+
+
 external fn JsonValue::__load__<T>(ElleMeta meta, JsonValue self, T i) -> JsonValue;
 
 fn JsonValue::__equals__(JsonValue self, JsonValue other) -> bool {

@@ -17,6 +17,16 @@ fn hash::internal_hash_murmur3<T>(T x) -> u64 {
     return (x >> 16) ^ x;
 }
 
+fn hash::internal_hash_fast64<T>(T x) -> u64 {
+    h := #cast(u64, x) * 0x9E3779B97F4A7C15u64;
+    return h ^ (h >> 32);
+}
+
+fn hash::internal_hash_fast32<T>(T x) -> u64 {
+    h := #cast(u32, x) * 0x9E3779B1u32;
+    return #cast(u64, h ^ (h >> 15));
+}
+
 fn hash::general_combine64<T>(T seed, T h) {
     seed ^= h + 0x9e3779b97f4a7c15u64 + (seed << 6) + (seed >> 2);
     seed = (seed ^ (seed >> 30)) * 0xbf58476d1ce4e5b9u64;
