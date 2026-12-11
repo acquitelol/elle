@@ -2,31 +2,113 @@ namespace __clean_ptr__;
 namespace __void_ptr__;
 namespace __ptr__;
 namespace hash;
-global pub, external;
+global pub;
 
-!external fn hash::mod<T, U>(T self, U other) {
-    return #cast(u64, (self % other + other) % other);
+
+fn hash::internal_hash_splitmix64<T>(T x) -> u64 {
+    x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9;
+    x = (x ^ (x >> 27)) * 0x94d049bb133111eb;
+    return x ^ (x >> 31);
 }
 
-!external fn __ptr__::__hash__<T>(T *self, u64 capacity) {
-    return hash::mod(#cast(u64, self), capacity);
+fn hash::internal_hash_murmur3<T>(T x) -> u64 {
+    x = ((x >> 16) ^ x) * 0x45d9f3b;
+    x = ((x >> 16) ^ x) * 0x45d9f3b;
+    return (x >> 16) ^ x;
 }
 
-!external fn __clean_ptr__::__hash__<T>(T *self, u64 capacity) {
-    return hash::mod(#cast(u64, self), capacity);
+fn hash::general_combine64<T>(T seed, T h) {
+    seed ^= h + 0x9e3779b97f4a7c15u64 + (seed << 6) + (seed >> 2);
+    seed = (seed ^ (seed >> 30)) * 0xbf58476d1ce4e5b9u64;
+    return seed ^ (seed >> 31);
 }
 
-fn string::__hash__(string self, u64 capacity) -> u64;
-fn __void_ptr__::__hash__(void *self, u64 capacity) -> u64;
-fn char::__hash__(char self, u64 capacity) -> u64;
-fn bool::__hash__(bool self, u64 capacity) -> u64;
-fn i8::__hash__(i8 self, u64 capacity) -> u64;
-fn i16::__hash__(i16 self, u64 capacity) -> u64;
-fn i32::__hash__(i32 self, u64 capacity) -> u64;
-fn i64::__hash__(i64 self, u64 capacity) -> u64;
-fn u8::__hash__(u8 self, u64 capacity) -> u64;
-fn u16::__hash__(u16 self, u64 capacity) -> u64;
-fn u32::__hash__(u32 self, u64 capacity) -> u64;
-fn u64::__hash__(u64 self, u64 capacity) -> u64;
-fn f32::__hash__(f32 self, u64 capacity) -> u64;
-fn f64::__hash__(f64 self, u64 capacity) -> u64;
+fn hash::general_combine32<T>(T seed, T h) {
+    return seed ^ (h + 0x9e3779b9 + (seed << 6) + (seed >> 2));
+}
+
+fn `hash.combine.0.7.1`(u64 seed, u64 h) {
+    return hash::general_combine64(seed, h);
+}
+
+fn `hash.combine.0.6.1`(u32 seed, u32 h) {
+    return hash::general_combine32(seed, h);
+}
+
+external fn hash::combine<T>(T seed, T h) -> T;
+
+fn string::__hash__(string self) {
+    _hash: u64 = 5381;
+
+    for i: u64 = 0; i < self.len(); i += 1 {
+        c := self[i];
+        _hash = (_hash * 33 + c);
+    }
+
+    return _hash;
+}
+
+fn __ptr__::__hash__<T>(T *self, u64 capacity) {
+    return hash::internal_hash_splitmix64(self);
+}
+
+fn __clean_ptr__::__hash__<T>(T *self, u64 capacity) {
+    return hash::internal_hash_splitmix64(self);
+}
+
+fn __void_ptr__::__hash__(void *self) {
+    return hash::internal_hash_splitmix64(self);
+}
+
+fn char::__hash__(char self) {
+    return hash::internal_hash_murmur3(#cast(u32, self));
+}
+
+fn bool::__hash__(bool self) {
+    return hash::internal_hash_murmur3(#cast(u32, self));
+}
+
+fn i8::__hash__(i8 self) {
+    return hash::internal_hash_murmur3(#cast(i32, self));
+}
+
+fn i16::__hash__(i16 self) {
+    return hash::internal_hash_murmur3(#cast(i32, self));
+}
+
+fn i32::__hash__(i32 self, u64 capacity) {
+    return hash::internal_hash_murmur3(self);
+}
+
+fn i64::__hash__(i64 self) {
+    return hash::internal_hash_splitmix64(self);
+}
+
+fn u8::__hash__(u8 self) {
+    return hash::internal_hash_murmur3(#cast(u32, self));
+}
+
+fn u16::__hash__(u16 self) {
+    return hash::internal_hash_murmur3(#cast(u32, self));
+}
+
+fn u32::__hash__(u32 self) {
+    return hash::internal_hash_murmur3(self);
+}
+
+fn u64::__hash__(u64 self) {
+    return hash::internal_hash_splitmix64(self);
+}
+
+fn f32::__hash__(f32 self) {
+    if self == 0.0 { self = 0.0; }
+    if self != self { return 0x7fc00000u64; }
+    return hash::internal_hash_murmur3(*#cast(i32 *, &self));
+}
+
+fn f64::__hash__(f32 self) {
+    if self == 0.0 { self = 0.0; }
+    if self != self { return 0x7fc00000u64; }
+    return hash::internal_hash_splitmix64(*#cast(i64 *, &self));
+}
+

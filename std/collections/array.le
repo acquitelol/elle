@@ -93,17 +93,15 @@ fn Array::to_vec3<T>(T[] self) {
     return Vector3::new(#cast(T, self[0]), #cast(T, self[1]), #cast(T, self[2]));
 }
 
-fn Array::__hash__<T>(T[] self, u64 cap) {
+fn Array::__hash__<T>(T[] self) {
     total: u64 = 0;
 
     for i: u64 = 0; i < self.len(); i += 1 {
         a := self[i];
-        b := self[(i + 1) % self.len()];
-
-        total += a.__hash__(cap) * 31 + b.__hash__(cap);
+        total = hash::combine(total, a.__hash__());
     }
 
-    return hash::mod(total, cap);
+    return total;
 }
 
 struct ArrayEnv<T> {

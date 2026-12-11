@@ -3,10 +3,11 @@ use std/hashes;
 use std/core;
 global pub;
 
-fn Triple::__hash__<T, U, V>(Triple<T, U, V> self, u64 capacity) {
-    hash_x := self.x.__hash__(capacity);
-    hash_y := self.y.__hash__(capacity);
-    hash_z := self.z.__hash__(capacity);
-    combined := (hash_x * 31 + hash_y) * 31 + hash_z;
-    return hash::mod(combined, capacity);
+fn Triple::__hash__<T, U, V>(Triple<T, U, V> self) {
+    hash_x := self.x.__hash__();
+    hash_y := self.y.__hash__();
+    hash_z := self.z.__hash__();
+    combined := hash::combine(hash_x, hash_y);
+    combined = hash::combine(combined, hash_z);
+    return combined;
 }

@@ -106,7 +106,6 @@ fn HashMap::__equals__<T, U>(HashMap<T, U> *self, HashMap<T, U> *other) {
     return true;
 }
 
-
 fn HashMap::with_entries<T, U, N>((T, U)[N] elements) -> HashMap<T, U> * {
     self := HashMap::with_capacity<T, U>(elements.len());
 
@@ -138,11 +137,11 @@ external fn HashMap::with_entries_iter<T, U, AnyEnded>(Iterator<(T, U), AnyEnded
     @alias(HashMap::from_iter) -> HashMap<T, U> *;
 
 fn HashMap::put<T, U>(HashMap<T, U> *self, T key, U value) -> bool {
-    if self.size >= self.table.capacity / 2 {
+    if self.size >= self.table.capacity * 0.7 {
         self.resize(self.table.capacity * 2);
     }
 
-    idx := key.__hash__(self.table.capacity) % self.table.capacity;
+    idx := key.__hash__() % self.table.capacity;
     start_idx := idx;
 
     while true {
@@ -170,7 +169,7 @@ external fn HashMap::put<T, U>(HashMap<T, U> *self, T key, U value)
     @alias(HashMap::set) -> bool;
 
 !pub fn __internal_hashmap_get<T, U>(HashMap<T, U> *self, T key) -> Option<U> {
-    idx := key.__hash__(self.table.capacity) % self.table.capacity;
+    idx := key.__hash__() % self.table.capacity;
     start_idx := idx;
 
     while self.table.get_unchecked(idx).full {
@@ -206,7 +205,7 @@ fn HashMap::get<T, U>(HashMap<T, U> *self, T key) {
 }
 
 fn HashMap::remove<T, U>(HashMap<T, U> *self, T key) -> Option<U> {
-    idx := key.__hash__(self.table.capacity) % self.table.capacity;
+    idx := key.__hash__() % self.table.capacity;
     start_idx := idx;
 
     while self.table.get_unchecked(idx).full {
@@ -225,7 +224,7 @@ fn HashMap::remove<T, U>(HashMap<T, U> *self, T key) -> Option<U> {
 }
 
 fn HashMap::contains_key<T, U>(HashMap<T, U> *self, T key) -> bool {
-    idx := key.__hash__(self.table.capacity) % self.table.capacity;
+    idx := key.__hash__() % self.table.capacity;
     start_idx := idx;
 
     while self.table.get_unchecked(idx).full {

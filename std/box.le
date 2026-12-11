@@ -39,7 +39,7 @@ fn Box::__equals__<T, U>(Box<T> self, Box<U> other) {
     return *self.value == *other.value;
 }
 
-fn Box::__hash__<T>(Box<T> self, i32 capacity) {
+fn Box::__hash__<T>(Box<T> self) {
     return self.value.__hash__();
 }
 
