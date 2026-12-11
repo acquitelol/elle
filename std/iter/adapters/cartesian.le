@@ -20,7 +20,7 @@ fn Iterator::cartesian_product_internal<T, U, AnyEnded>(
     return Iterator {
         env = Box::new(env).to_ptr(),
         next = fn(CartesianPEnv<T, U, AnyEnded> *env) {
-            if (_, self_value := env.self_value) && env.i < env.other.len() {
+            if ((_, self_value) := env.self_value) && env.i < env.other.len() {
                 other_value := env.other[env.i];
                 env.i += 1;
                 return Some((self_value, other_value));

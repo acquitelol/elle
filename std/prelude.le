@@ -4,6 +4,8 @@ use std/iter/iterator;
 
 use std/collections/static_array;
 use std/collections/default_map;
+use std/collections/fraction;
+use std/collections/interner;
 use std/collections/minheap;
 use std/collections/hashmap;
 use std/collections/hashset;
