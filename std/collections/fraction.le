@@ -1,0 +1,87 @@
+use std/numeric;
+global pub;
+
+struct Fraction {
+    f64 factor,
+    f64 num,
+    f64 denom
+}
+
+!pub fn Fraction::gcd(i64 x, i64 y) -> i64 {
+    x = math::abs(x);
+    y = math::abs(y);
+    while y != 0 {
+        (x, y) = (y, x % y);
+    }
+    return x;
+}
+
+!pub fn Fraction::simplify(Fraction self) {
+    gcd := Fraction::gcd(math::fabs(self.num), math::fabs(self.denom));
+
+    self.num /= gcd;
+    self.denom /= gcd;
+
+    if self.num < 0 && self.denom < 0 {
+        self.num *= -1;
+        self.denom *= -1;
+    }
+
+    return self;
+}
+
+!pub fn Fraction::get_common_ratios(Fraction self, Fraction other) {
+    return (
+        self.denom * other.denom,
+        self.num * other.denom,
+        other.num * self.denom
+    );
+}
+
+fn Fraction::new(f64 num, f64 denom) {
+    factor := math::powf(10, math::max(num.digits(), denom.digits()));
+    num *= factor;
+    denom *= factor;
+    return (Fraction { factor, num, denom }).simplify();
+}
+
+fn Fraction::from(f64 value) {
+    return Fraction::new(value, 1);
+}
+
+fn Fraction::to<T>(Fraction self) -> T {
+    return #cast(T, self.num / self.denom);
+}
+
+fn Fraction::__fmt__(Fraction self, u64 nesting) {
+    if self.denom == 0 { return "NaN"; }
+    if self.denom == 1 { return "{}".format(#cast(i64, self.num)); }
+    if self.num == 0 { return "0"; }
+    return "{}/{}".format(#cast(i64, self.num), #cast(i64, self.denom));
+}
+
+fn Fraction::__equals__(Fraction self, Fraction other) {
+    return self.num == other.num && self.denom == other.denom;
+}
+
+fn Fraction::reciprocal(Fraction self) {
+    return Fraction::new(self.denom, self.num);
+}
+
+fn Fraction::add(Fraction x, Fraction y) {
+    (common, a, b) := x.get_common_ratios(y);
+    return Fraction::new(a + b, common);
+}
+
+fn Fraction::sub(Fraction x, Fraction y) {
+    (common, a, b) := x.get_common_ratios(y);
+    return Fraction::new(a - b, common);
+}
+
+fn Fraction::mul(Fraction x, Fraction y) {
+    return Fraction::new(x.num * y.num, x.denom * y.denom);
+}
+
+fn Fraction::div(Fraction x, Fraction y) {
+    return x.mul(y.reciprocal());
+}
