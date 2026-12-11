@@ -1660,8 +1660,10 @@ impl<'a> Statement<'a> {
 
     fn parse_wrapped_statement(&mut self) -> AstNode {
         let location = self.current_token().location;
-        let mut nesting = 0;
         let mut index = 0;
+        let mut nesting = 0;
+        let mut block_nesting = 0;
+        let mut curly_nesting = 0;
         let position = self.position;
 
         while index < self.tokens.len() {
@@ -1711,8 +1713,28 @@ impl<'a> Statement<'a> {
 
                 nesting += 1;
             }
+
+            if self.current_token().kind == TokenKind::LeftBlockBrace {
+                block_nesting += 1;
+            }
+
+            if self.current_token().kind == TokenKind::RightBlockBrace {
+                if block_nesting > 0 {
+                    block_nesting -= 1;
+                }
+            }
+
+            if self.current_token().kind == TokenKind::LeftCurlyBrace {
+                curly_nesting += 1;
+            }
+
+            if self.current_token().kind == TokenKind::RightCurlyBrace {
+                if curly_nesting > 0 {
+                    curly_nesting -= 1;
+                }
+            }
             
-            if nesting == 1 && self.current_token().kind == TokenKind::Comma {
+            if nesting == 1 && block_nesting == 0 && curly_nesting == 0 && self.current_token().kind == TokenKind::Comma {
                 if tuple_values.len() >= 2 {
                     location
                         .borrow()
@@ -1722,6 +1744,7 @@ impl<'a> Statement<'a> {
                 tuple_values.push(tokens.clone());
                 tokens.clear();
                 self.advance();
+                continue;
             }
 
             tokens.push(self.current_token());
