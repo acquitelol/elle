@@ -315,9 +315,22 @@ impl<'a> Statement<'a> {
     fn parse_declarative_like(&mut self) -> AstNode {
         let location = self.current_token().location;
         self.expect_identifier();
-        let name = self.current_token();
+        let mut name = self.current_token();
 
         self.advance();
+
+        if self.current_token().kind == TokenKind::DoubleColon {
+            self.advance();
+            self.expect_identifier();
+            name = Token::from_ident(&format!(
+                "{}.{}", 
+                name.value.get_string_inner().unwrap(), 
+                self.get_identifier()
+            ));
+
+            self.advance();
+        }
+
         let operation = self.current_token();
         self.advance();
 
@@ -1727,7 +1740,8 @@ impl<'a> Statement<'a> {
             }
         }
 
-        if self.next_token().is_some_and(|next| next.kind == TokenKind::Colon) && self.next_token_seek(2).is_some_and(|next| next.kind == TokenKind::Equal) 
+        if self.next_token().is_some_and(|next| next.kind == TokenKind::Equal || next.kind == TokenKind::Colon) 
+            || self.next_token_seek(2).is_some_and(|next| next.kind == TokenKind::Equal) 
         {
             self.position = position;
             return self.parse_tuple_declare();
@@ -4656,8 +4670,13 @@ impl<'a> Statement<'a> {
                         let condition = AstNode::token_to_literal(self.current_token());
                         self.advance();
                         self.parse_ternary_node(condition, self.current_token().location)
-                    } else if [TokenKind::Identifier, TokenKind::DoubleColon].contains(&next.kind) {
+                    } else if next.kind == TokenKind::Identifier {
                         not_valid_struct_or_type!(self)
+                    } else if next.kind == TokenKind::DoubleColon 
+                        && self.next_token_seek(2).is_some_and(|t| t.kind == TokenKind::Identifier) 
+                        && self.next_token_seek(3).is_some_and(|t| t.kind.is_declarative())
+                    {
+                        self.parse_declarative_like()
                     } else {
                         elle_error!(next.location.borrow().error(format!(
                             "Expected left parenthesis or arithmetic, got {:?}",
@@ -4772,6 +4791,8 @@ impl<'a> Statement<'a> {
                                 .is_none_or(|token| token.kind != TokenKind::LeftParenthesis)
                         {
                             self.parse_enum_literal()
+                        } else if self.next_token_seek(3).is_some_and(|token| token.kind.is_declarative()) {
+                            self.parse_declarative_like()
                         } else {
                             self.advance(); // Skip namespace
                             self.advance(); // Skip double colon
