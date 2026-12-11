@@ -99,6 +99,10 @@ fn HashMap::__fmt__<T, U>(HashMap<T, U> self, i32 nesting) {
 }
 
 fn HashMap::__equals__<T, U>(HashMap<T, U> *self, HashMap<T, U> *other) {
+    if self.size() != other.size() {
+        return false;
+    }
+    
     for key, value in self {
         if !other.contains_key(key) || value != other[key] { return false; }
     }
@@ -110,8 +114,8 @@ fn HashMap::with_entries<T, U, N>((T, U)[N] elements) -> HashMap<T, U> * {
     self := HashMap::with_capacity<T, U>(elements.len());
 
     for i: u64 = 0; i < elements.len(); i += 1 {
-        (key, value) := elements.get_unchecked(i);
-        self.elements[key] = value;
+        (key, value) := elements[i];
+        self[key] = value;
     }
 
     return self;
@@ -144,7 +148,7 @@ fn HashMap::put<T, U>(HashMap<T, U> *self, T key, U value) -> bool {
     idx := key.__hash__() % self.table.capacity;
     start_idx := idx;
 
-    while true {
+    while idx < self.table.size {
         if !self.table.get_unchecked(idx).full 
             || self.table.get_unchecked(idx).key == key 
         {
@@ -172,7 +176,7 @@ external fn HashMap::put<T, U>(HashMap<T, U> *self, T key, U value)
     idx := key.__hash__() % self.table.capacity;
     start_idx := idx;
 
-    while self.table.get_unchecked(idx).full {
+    while idx < self.table.size && self.table[idx].full {
         if self.table.get_unchecked(idx).key == key {
             return Some<U>(self.table.get_unchecked(idx).value);
         }
@@ -218,8 +222,8 @@ fn HashMap::remove<T, U>(HashMap<T, U> *self, T key) -> Option<U> {
     idx := key.__hash__() % self.table.capacity;
     start_idx := idx;
 
-    while self.table.get_unchecked(idx).full {
-        if self.table.get_unchecked(idx).key == key {
+    while idx < self.table.size && self.table[idx].full {
+        if self.table[idx].key == key {
             value := self.table.get_unchecked(idx).value;
             self.table.elements[idx].full = false;
             self.size -= 1;
@@ -237,8 +241,8 @@ fn HashMap::contains_key<T, U>(HashMap<T, U> *self, T key) -> bool {
     idx := key.__hash__() % self.table.capacity;
     start_idx := idx;
 
-    while self.table.get_unchecked(idx).full {
-        if self.table.get_unchecked(idx).key == key {
+    while idx < self.table.size && self.table[idx].full {
+        if self.table[idx].key == key {
             return true;
         }
 
