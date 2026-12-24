@@ -230,7 +230,7 @@ fn string::clone(string self) {
 
 fn string::color(string self, string color) {
     fmt := "\x1b[%dm";
-    code := -1;
+    code: u8;
 
     if color == "bold" {
         code = 1;
@@ -252,12 +252,10 @@ fn string::color(string self, string color) {
         code = 36;
     } else if color == "white" {
         code = 37;
-    }
-
-    if code == -1 {
+    } else {
         return self;
     }
-
+    
     result := #alloc(char, fmt.len() + 1);
     io::sprintf(result, fmt, code);
     result <>= self;
