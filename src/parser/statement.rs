@@ -4192,9 +4192,16 @@ impl<'a> Statement<'a> {
         self.advance();
         self.expect_tokens(&[TokenKind::RightParenthesis]);
 
+        let escaped_contents = contents
+            .replace('\\', "\\\\")
+            .replace('"', "\\\"")
+            .replace('\n', "\\n")
+            .replace('\r', "\\r")
+            .replace('\t', "\\t");
+
         let mut expression = AstNode::Literal(Literal {
             kind: TokenKind::StringLiteral,
-            value: ValueKind::String(contents.clone()),
+            value: ValueKind::String(escaped_contents.clone()),
             location: location.clone(),
             tagged: false,
         });
