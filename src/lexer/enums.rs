@@ -252,7 +252,6 @@ impl TokenKind {
                 | Self::LeftBlockBrace
                 | Self::Comma
                 | Self::Colon
-                | Self::Not
                 | Self::Semicolon
                 | Self::Return
                 | Self::While
