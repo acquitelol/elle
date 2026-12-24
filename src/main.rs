@@ -446,6 +446,7 @@ async fn main() -> ExitCode {
     let init_methods = RefCell::new(vec![]);
     let mut string_module_methods = vec![];
     let mut interner = Interner::new();
+    let mut lines_of_code = 0;
 
     let mut tree = lex_and_parse(
         &input_path,
@@ -463,6 +464,7 @@ async fn main() -> ExitCode {
         object_output,
         expect_info,
         0,
+        &mut lines_of_code,
         &loc,
         &mut string_module_methods,
         &mut interner,
@@ -940,6 +942,7 @@ async fn main() -> ExitCode {
     }
 
     if debug_time {
+        print!("\n✦ Lines of code: {}", lines_of_code);
         println!(
             "\n✦ Tokenization and parsing took {}",
             elapsed_with_color!(now.unwrap().elapsed())

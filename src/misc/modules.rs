@@ -53,6 +53,7 @@ pub fn lex_and_parse(
     object_output: bool,
     expect_info: bool,
     nesting: usize,
+    lines_of_code: &mut usize,
     import_location: &MutRc<Location>,
     string_module_methods: &mut Vec<String>,
     interner: &mut Interner,
@@ -80,7 +81,10 @@ pub fn lex_and_parse(
         };
 
         match fs::read_to_string(&final_path) {
-            Ok(content) => content,
+            Ok(content) => {
+                *lines_of_code += content.len();
+                content
+            }
             Err(err) => {
                 eprintln!(
                     "{}",
@@ -296,6 +300,7 @@ pub fn lex_and_parse(
                     object_output,
                     expect_info,
                     nesting + 1,
+                    lines_of_code,
                     if nesting == 0 {
                         &location
                     } else {
