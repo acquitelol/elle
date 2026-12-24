@@ -19,14 +19,6 @@ struct Iterator<T, AnyEnded> @nofmt {
     fn(void *) -> Option<T> next_back
 }
 
-fn Iterator::sum<T, AnyEnded>(Iterator<T, AnyEnded> self) {
-    return self.fold(#cast(T, 0), fn: x0 + x1);
-}
-
-fn Iterator::product<T, AnyEnded>(Iterator<T, AnyEnded> self) {
-    return self.fold(#cast(T, 1), fn: x0 * x1);
-}
-
 fn Iterator::__fmt__<T, AnyEnded>(Iterator<T, AnyEnded> self, i32 nesting) {
     return "<Iterator({}) at {}>".format(
         TypeInfo::type_of<T>(),
@@ -78,6 +70,30 @@ fn Iterator::reduce<T, AnyEnded>(Iterator<T, AnyEnded> self, fn(T, T) -> T cb) -
     }
 
     return Some(self.fold(first, cb));
+}
+
+fn Iterator::sum<T, AnyEnded>(Iterator<T, AnyEnded> self) {
+    return self.fold(#cast(T, 0), fn: x0 + x1);
+}
+
+fn Iterator::sum_by<T, U, AnyEnded>(Iterator<T, AnyEnded> self, fn(T) -> U cb) {
+    return self.map(cb).fold(#cast(U, 0), fn: x0 + x1);
+}
+
+fn Iterator::sum_by_with<T, U, Arg, AnyEnded>(Iterator<T, AnyEnded> self, fn(T, Arg) -> U cb, Arg arg) {
+    return self.map_with(cb, arg).fold(#cast(U, 0), fn: x0 + x1);
+}
+
+fn Iterator::product<T, AnyEnded>(Iterator<T, AnyEnded> self) {
+    return self.fold(#cast(T, 1), fn: x0 * x1);
+}
+
+fn Iterator::product_by<T, U, AnyEnded>(Iterator<T, AnyEnded> self, fn(T) -> U cb) {
+    return self.map(cb).fold(#cast(U, 1), fn: x0 * x1);
+}
+
+fn Iterator::product_by_with<T, U, Arg, AnyEnded>(Iterator<T, AnyEnded> self, fn(T, Arg) -> U cb, Arg arg) {
+    return self.map_with(cb, arg).fold(#cast(U, 1), fn: x0 * x1);
 }
 
 fn Iterator::max_by<T, AnyEnded, Ret>(Iterator<T, AnyEnded> self, fn(T, T) -> Ret compare) -> Option<T> {
@@ -138,6 +154,14 @@ fn Iterator::collect<T, AnyEnded>(Iterator<T, AnyEnded> self) {
     }
 
     return res;
+}
+
+fn Iterator::collect_by<T, U, AnyEnded>(Iterator<T, AnyEnded> self, fn(T) -> U cb) {
+    return self.map(cb).collect();
+}
+
+fn Iterator::collect_by_with<T, U, Arg, AnyEnded>(Iterator<T, AnyEnded> self, fn(T, Arg) -> U cb, Arg arg) {
+    return self.map_with(cb, arg).collect();
 }
 
 fn Iterator::into<U, T, AnyEnded>(Iterator<T, AnyEnded> self) -> U {
