@@ -18,6 +18,24 @@ Elle is a procedural programming language built in Rust which compiles to the [Q
 
 ✩ You can view the Elle documentation [here](https://github.com/acquitelol/elle/blob/rewrite/DOCS.md). Please note the language is still in active development and documentation is due to change at any time with no warning.
 
+#
+
+### ♡ **Projects made in Elle**
+
+| Project        | Description                                                                                                                                       | Image                                                                                                    | More                                               |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| **Raytracer**  | A pathtracer experiment using Raylib & OpenGL rendering scenes with up to 4.4 million triangles.                                                  | <img src="https://github.com/acquitelol/raytracer/raw/mistress/images/new_dragon.png?raw=1" width="240"> | [![view]](https://github.com/acquitelol/raytracer) |
+| **Black Hole** | A simplified black hole simulation in real time using Raylib and OpenGL.                                                                          | <img src="https://github.com/acquitelol/blackhole/raw/mistress/assets/out2.gif?raw=1" width="240">       | [![view]](https://github.com/acquitelol/blackhole) |
+| **Peephole**   | A speculative dystopia horror game designed around looking through a peephole.                                                                    | <img src="https://github.com/acquitelol/peephole/raw/mistress/assets/example.png?raw=1" width="240">     | [![view]](https://github.com/acquitelol/peephole)  |
+| **Pomee**      | A 4-key 2D Virtual Scroller Rhythm Game with original music                                                                                       | <img src="https://github.com/acquitelol/pomee/raw/mistress/images/pomee.png?raw=1" width="240">          | [![view]](https://github.com/acquitelol/pomee)     |
+| **AOC2025**    | All [Advent of Code](https://adventofcode.com/) problems in 2025 completed in Elle, running in 404.1ms ± 3.6ms cumulatively on an M4 MacBook Air. |                                                                                                          | [![view]](https://github.com/acquitelol/aoc2025)   |
+| **AOC2026**    | All [Advent of Code](https://adventofcode.com/) problems in 2026 completed in Elle, running in 376.1ms ± 2.1ms cumulatively on an M4 MacBook Air. |                                                                                                          | [![view]](https://github.com/acquitelol/aoc2026)   |
+| **いちご**     | A toy procedural compiled programming language featuring only Japanese syntax, using QBE for the backend                                          |                                                                                                          | [![view]](https://github.com/acquitelol/ichigo)    |
+
+#
+
+### ♡ **Examples of Elle code**
+
 #### ♡ **Hello, World!**
 
 ```rs
@@ -51,6 +69,82 @@ fn main(string[] args) {
 }
 ```
 
+#### ♡ **AOC2026 Day 1 Solution** [(source 1)](https://github.com/acquitelol/aoc2026/blob/mistress/solutions/day01/solution.le) [(source 2)](https://github.com/acquitelol/aoc2026/blob/mistress/solutions/day01/solution_arr.le)
+
+```rs
+use std/prelude;
+use ../aoc;
+
+namespace day01;
+global pub;
+
+fn day01::solve<A>(Iterator<string, A> ids) {
+    f := DefaultMap::new<u64, u64>(fn: 0);
+    for id in ids.map(i32::parse) { f[id] += 1; }
+
+    top := MinHeap::new<(u64, u64)>(fn: x0.y - x1.y);
+    bottom := MinHeap::new<(u64, u64)>(fn: x1.y - x0.y);
+
+    for id, count in f {
+        top.push((id, count));
+        if top.len() > 3 { top.pop(); }
+
+        bottom.push((id, count));
+        if bottom.len() > 3 { bottom.pop(); }
+    }
+
+    return [top, bottom].map(fn: it.iter().map(fn: it.x).product());
+}
+
+fn day01::main() -> Day {
+    return Day::Dynamic(day01::solve(#embed("input.txt").split_iter("\n")));
+}
+```
+
+```rs
+use std/prelude;
+use ../aoc;
+
+namespace day01;
+global pub;
+
+fn day01::solve<A>(Iterator<string, A> ids) {
+    f: i32[1000] = std::filled();
+    for id in ids.map(i32::parse) { f[id] += 1; }
+
+    sorted := f.iter().enumerate().filter(fn: it.y > 0).collect()
+        .sort_with(fn: x1.y - x0.y).iter().map(fn: it.x);
+    return [sorted.take(3), sorted.rev().take(3)].map(fn: it.product());
+}
+
+fn day01::main() -> Day {
+    return Day::dyn(day01::solve(#embed("input.txt").split_iter("\n")));
+}
+```
+
+#### ♡ **AOC2026 Day 2 Solution** [(source)](https://github.com/acquitelol/aoc2026/blob/mistress/solutions/day02/solution.le)
+
+```rs
+use std/prelude;
+use ../aoc;
+
+namespace day02;
+global pub;
+
+fn day02::solve(char[] input) {
+    colors: HashMap<char, i32>* = "rvbgyo".iter().zip(0..6).into();
+    it := input.iter().map_with(fn: x1[x0], colors).collect();
+    res := 6 * input.len() - Iterator::once(0)
+        .chain(it).zip(it).map(fn: (it.y - it.x).mod(6)).sum();
+
+    return #[res, 6 * input.len() - 5];
+}
+
+fn day02::main() -> Day {
+    return Day::Static(day02::solve(#embed_slice("input.txt")));
+}
+```
+
 #### ♡ **Basic echo server** [(source)](https://github.com/acquitelol/elle/blob/rewrite/examples/net/http.le)
 
 ```rs
@@ -80,20 +174,6 @@ fn main() {
     }
 }
 ```
-
-#
-
-#### ♡ **Projects made in Elle**
-
-| Project        | Description                                                                                                                                       | Image                                                                                                    | More                                               |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| **Raytracer**  | A pathtracer experiment using Raylib & OpenGL rendering scenes with up to 4.4 million triangles.                                                  | <img src="https://github.com/acquitelol/raytracer/raw/mistress/images/new_dragon.png?raw=1" width="240"> | [![view]](https://github.com/acquitelol/raytracer) |
-| **Black Hole** | A simplified black hole simulation in real time using Raylib and OpenGL.                                                                          | <img src="https://github.com/acquitelol/blackhole/raw/mistress/assets/out2.gif?raw=1" width="240">       | [![view]](https://github.com/acquitelol/blackhole) |
-| **Peephole**   | A speculative dystopia horror game designed around looking through a peephole.                                                                    | <img src="https://github.com/acquitelol/peephole/raw/mistress/assets/example.png?raw=1" width="240">     | [![view]](https://github.com/acquitelol/peephole)  |
-| **Pomee**      | A 4-key 2D Virtual Scroller Rhythm Game with original music                                                                                       | <img src="https://github.com/acquitelol/pomee/raw/mistress/images/pomee.png?raw=1" width="240">          | [![view]](https://github.com/acquitelol/pomee)     |
-| **AOC2025**    | All [Advent of Code](https://adventofcode.com/) problems in 2025 completed in Elle, running in 404.1ms ± 3.6ms cumulatively on an M4 MacBook Air. |                                                                                                          | [![view]](https://github.com/acquitelol/aoc2025)   |
-| **AOC2026**    | All [Advent of Code](https://adventofcode.com/) problems in 2026 completed in Elle, running in 376.1ms ± 2.1ms cumulatively on an M4 MacBook Air. |                                                                                                          | [![view]](https://github.com/acquitelol/aoc2026)   |
-| **いちご**     | A toy procedural compiled programming language featuring only Japanese syntax, using QBE for the backend                                          |                                                                                                          | [![view]](https://github.com/acquitelol/ichigo)    |
 
 #
 
